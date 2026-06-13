@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEXUS AI">
+<meta name="description" content="NEXUS AI — 21 Modül, Gerçek Claude API">
+<title>NEXUS AI</title>
+
+<!-- PWA Manifest inline -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Icons -->
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;500;600;700&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#000507;--bg1:#010810;--bg2:#02101E;--bg3:#05182C;
+  --c1:#00FFD1;--c2:#FF2D55;--c3:#7B2FFF;--c4:#FFB800;--c5:#00B8FF;
+  --c6:#FF6B35;--c7:#00FF88;--c8:#E040FB;
+  --t:#BEE8F4;--t2:#456E88;--t3:#173045;
+  --mono:'Share Tech Mono',monospace;--sans:'Inter',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--t);font-family:var(--sans);overflow:hidden;user-select:none}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:rgba(1,8,16,.97);border-bottom:1px solid rgba(0,255,209,.07);flex-shrink:0}
+.tb-logo{font-family:var(--mono);font-size:14px;color:var(--c1);letter-spacing:3px;text-shadow:0 0 12px rgba(0,255,209,.4)}
+.tb-badge{flex:1;display:flex;align-items:center;gap:6px;background:rgba(0,255,209,.04);border:1px solid rgba(0,255,209,.1);border-radius:5px;padding:4px 10px;overflow:hidden}
+.tb-dot{width:6px;height:6px;border-radius:50%;background:var(--c7);animation:blink 2s ease infinite;flex-shrink:0}
+.tb-label{font-family:var(--mono);font-size:9px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-time{font-family:var(--mono);font-size:10px;color:var(--t3);flex-shrink:0}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;padding:6px 8px;background:rgba(1,8,16,.95);border-bottom:1px solid rgba(0,255,209,.05);overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:6px;border:none;background:transparent;color:var(--t3);font-family:var(--mono);font-size:10px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.tab.active{background:rgba(0,255,209,.07);color:var(--c1);box-shadow:inset 0 0 0 1px rgba(0,255,209,.12)}
+
+/* ── PANELS ── */
+.shell{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.body{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.panel{display:none;flex:1;flex-direction:column;overflow:hidden}
+.panel.active{display:flex}
+.ph{display:flex;align-items:center;gap:8px;padding:7px 12px;background:rgba(1,8,16,.9);border-bottom:1px solid rgba(0,255,209,.05);flex-shrink:0}
+.ph-title{font-family:var(--mono);font-size:11px;color:var(--c1);letter-spacing:1px}
+.ph-badge{font-family:var(--mono);font-size:8px;padding:2px 7px;border-radius:3px}
+.ph-stat{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--t2)}
+.scroll{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.scroll::-webkit-scrollbar{width:2px}
+.scroll::-webkit-scrollbar-thumb{background:var(--t3)}
+
+/* ── COMMON ── */
+.card{background:var(--bg2);border:1px solid rgba(0,255,209,.07);border-radius:8px;overflow:hidden}
+.card-h{padding:8px 12px;border-bottom:1px solid rgba(0,255,209,.05);font-family:var(--mono);font-size:10px;color:var(--c1);display:flex;align-items:center;gap:6px}
+.card-b{padding:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.sbox{background:var(--bg2);border:1px solid rgba(0,255,209,.06);border-radius:7px;padding:10px;text-align:center}
+.sv{font-family:var(--mono);font-size:18px;color:var(--c1)}
+.sl{font-family:var(--mono);font-size:8px;color:var(--t3);margin-top:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{padding:7px 14px;border-radius:5px;border:1px solid rgba(0,255,209,.18);background:rgba(0,255,209,.03);color:var(--c1);font-family:var(--mono);font-size:10px;cursor:pointer;transition:all .14s;flex-shrink:0}
+.btn:hover{border-color:var(--c1);background:rgba(0,255,209,.09)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-r{border-color:rgba(255,45,85,.2);color:var(--c2);background:rgba(255,45,85,.03)}
+.btn-p{border-color:rgba(123,47,255,.2);color:var(--c3);background:rgba(123,47,255,.03)}
+.btn-o{border-color:rgba(255,107,53,.2);color:var(--c6);background:rgba(255,107,53,.03)}
+.btn-g{border-color:rgba(0,255,136,.2);color:var(--c7);background:rgba(0,255,136,.03)}
+.btn-b{border-color:rgba(0,184,255,.2);color:var(--c5);background:rgba(0,184,255,.03)}
+.btn-y{border-color:rgba(255,184,0,.2);color:var(--c4);background:rgba(255,184,0,.03)}
+.sel{background:var(--bg2);border:1px solid var(--t3);border-radius:5px;color:var(--t);font-size:11px;font-family:var(--mono);padding:7px 9px;outline:none;cursor:pointer;flex:1}
+.sel:focus{border-color:var(--c1)}
+.inp{background:var(--bg2);border:1px solid var(--t3);border-radius:5px;color:var(--t);font-size:12px;font-family:var(--sans);padding:8px 10px;outline:none;flex:1}
+.inp:focus{border-color:var(--c1)}
+.ta{width:100%;background:var(--bg1);border:1px solid var(--t3);border-radius:5px;color:var(--t);font-size:12px;font-family:var(--sans);padding:10px;outline:none;resize:vertical;min-height:80px;line-height:1.6;box-sizing:border-box}
+.ta:focus{border-color:var(--c1)}
+.ta::placeholder,.inp::placeholder{color:var(--t3)}
+.ta-mono{font-family:var(--mono);font-size:11px;line-height:1.8}
+
+/* ── AI BOX ── */
+.ai-box{background:var(--bg1);border:1px solid rgba(0,255,209,.08);border-radius:7px;padding:12px;font-size:12px;line-height:1.7;color:var(--t);min-height:48px;white-space:pre-wrap;word-break:break-word;max-height:360px;overflow-y:auto}
+.ai-box::-webkit-scrollbar{width:2px}
+.ai-box::-webkit-scrollbar-thumb{background:var(--t3)}
+.ai-box.empty{color:var(--t3);font-family:var(--mono);font-size:10px}
+.ai-box.loading{color:var(--t3);font-family:var(--mono);font-size:10px}
+.ai-label{font-family:var(--mono);font-size:9px;color:var(--c1);margin-bottom:5px;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+
+/* ── SPINNER ── */
+.spinner{width:12px;height:12px;border:2px solid rgba(0,255,209,.2);border-top-color:var(--c1);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes tdB{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+@keyframes cursor{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── CHAT ── */
+.chat-msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.chat-msgs::-webkit-scrollbar{width:2px}
+.msg-row{display:flex;gap:8px}
+.msg-row.user{flex-direction:row-reverse}
+.msg-av{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:2px}
+.msg-av.ai{background:linear-gradient(135deg,var(--c1),var(--c3));color:#000}
+.msg-av.usr{background:linear-gradient(135deg,var(--c3),var(--c2));color:#fff}
+.msg-body{max-width:calc(100% - 38px);display:flex;flex-direction:column;gap:3px}
+.bubble{padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.6;word-break:break-word;white-space:pre-wrap}
+.bubble.ai{background:var(--bg2);border:1px solid rgba(0,255,209,.07);border-top-left-radius:3px}
+.bubble.user{background:linear-gradient(135deg,rgba(0,255,209,.12),rgba(123,47,255,.12));border:1px solid rgba(0,255,209,.15);border-top-right-radius:3px}
+.msg-time{font-family:var(--mono);font-size:9px;color:var(--t3);padding:0 4px}
+.msg-row.user .msg-time{text-align:right}
+.typing-dots{display:flex;gap:4px;padding:2px 0;align-items:center}
+.td{width:5px;height:5px;border-radius:50%;background:var(--c1)}
+.td:nth-child(1){animation:tdB 1.2s ease-in-out 0s infinite}
+.td:nth-child(2){animation:tdB 1.2s ease-in-out .15s infinite}
+.td:nth-child(3){animation:tdB 1.2s ease-in-out .3s infinite}
+.chat-iw{padding:10px;background:rgba(1,8,16,.97);border-top:1px solid rgba(0,255,209,.06);flex-shrink:0}
+.mode-chips{display:flex;gap:5px;padding:4px 0 6px;overflow-x:auto;scrollbar-width:none}
+.mode-chips::-webkit-scrollbar{display:none}
+.mode-chip{padding:4px 10px;border-radius:12px;border:1px solid rgba(0,255,209,.1);background:transparent;color:var(--t3);font-family:var(--mono);font-size:9px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .14s}
+.mode-chip.active{background:rgba(0,255,209,.08);color:var(--c1);border-color:rgba(0,255,209,.25)}
+.chat-row{display:flex;align-items:flex-end;gap:8px;background:var(--bg2);border:1px solid rgba(0,255,209,.08);border-radius:20px;padding:8px 10px 8px 14px;transition:border-color .2s}
+.chat-row:focus-within{border-color:rgba(0,255,209,.3)}
+.chat-ta{flex:1;background:transparent;border:none;outline:none;color:var(--t);font-size:13px;font-family:var(--sans);resize:none;max-height:100px;min-height:22px;line-height:1.5}
+.chat-ta::placeholder{color:var(--t3)}
+.send-btn{width:34px;height:34px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--c1),var(--c3));cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.send-btn:disabled{background:var(--t3);cursor:not-allowed}
+
+/* ── TERMINAL ── */
+.term{background:#000;border:1px solid rgba(0,255,209,.1);border-radius:7px;overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:5px;padding:5px 10px;background:#0C1016;border-bottom:1px solid rgba(0,255,209,.07)}
+.term-dot{width:9px;height:9px;border-radius:50%}
+.term-body{padding:10px;font-family:var(--mono);font-size:11px;line-height:1.9;min-height:140px;max-height:200px;overflow-y:auto;background:#000;white-space:pre-wrap}
+.term-body::-webkit-scrollbar{width:2px}
+.t-prompt{color:var(--c1)}.t-out{color:var(--t2)}.t-ok{color:var(--c7)}.t-err{color:var(--c2)}.t-warn{color:var(--c4)}
+.csr{display:inline-block;width:7px;height:13px;background:var(--c1);animation:cursor .85s step-end infinite;vertical-align:middle}
+
+/* ── CODE ── */
+.code-wrap{background:#0A0E14;border:1px solid rgba(0,255,209,.08);border-radius:7px;overflow:hidden}
+.code-bar{display:flex;align-items:center;gap:7px;padding:6px 10px;background:#111620;border-bottom:1px solid rgba(0,255,209,.06)}
+.code-area{width:100%;padding:10px;background:transparent;border:none;outline:none;color:#79C0FF;font-family:var(--mono);font-size:11px;line-height:1.8;resize:none;min-height:140px;max-height:220px;box-sizing:border-box}
+.code-console{background:#04090E;border-top:1px solid rgba(0,255,209,.06);padding:8px 10px;font-family:var(--mono);font-size:10px;line-height:1.8;min-height:36px;max-height:100px;overflow-y:auto;white-space:pre-wrap}
+.cc-ok{color:var(--c7)}.cc-err{color:var(--c2)}.cc-warn{color:var(--c4)}.cc-dim{color:var(--t3)}.cc-info{color:var(--c1)}
+
+/* ── GRID NODES ── */
+.gn{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2);border-radius:6px;transition:border-color .3s}
+.gn.healthy{border:1px solid rgba(0,255,136,.15)}
+.gn.attacked{border:1px solid rgba(255,45,85,.4);animation:pulse .6s ease infinite}
+.gn.healing{border:1px solid rgba(255,184,0,.2)}
+.gn-hbar{height:2px;background:var(--bg);border-radius:1px;margin-top:3px;overflow:hidden}
+.gn-hfill{height:100%;border-radius:1px;transition:width .5s ease,background .4s}
+.gf-ok{background:linear-gradient(90deg,var(--c7),var(--c1))}
+.gf-att{background:var(--c2)}.gf-heal{background:var(--c4)}
+
+/* ── SWARM ── */
+.sw-dev{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2);border:1px solid rgba(0,184,255,.07);border-radius:6px;cursor:pointer}
+.sw-dev.active{border-color:rgba(0,184,255,.2)}
+.sw-bar{height:2px;background:var(--bg);border-radius:1px;margin-top:3px;overflow:hidden}
+.sw-fill{height:100%;background:linear-gradient(90deg,var(--c5),var(--c1));border-radius:1px;transition:width .8s ease}
+
+/* ── LAB STEPS ── */
+.ls{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;background:var(--bg2);border-radius:6px;transition:border-color .3s}
+.ls.idle{border:1px solid rgba(0,255,136,.06)}
+.ls.active{border:1px solid rgba(0,255,136,.25)}
+.ls.done{border:1px solid rgba(0,255,209,.2)}
+.ls-num{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;font-weight:700;flex-shrink:0;transition:background .3s}
+.ls-num.idle{background:var(--bg3);color:var(--t3)}
+.ls-num.active{background:var(--c7);color:#000}
+.ls-num.done{background:var(--c1);color:#000}
+
+/* ── DEPLOY STEPS ── */
+.ds{display:flex;align-items:center;gap:8px;padding:6px 9px;background:var(--bg2);border-radius:5px;transition:all .3s}
+.ds.pending{border:1px solid rgba(0,255,209,.05)}
+.ds.active{border:1px solid rgba(0,255,209,.25)}
+.ds.done{border:1px solid rgba(0,255,136,.18)}
+.ds-num{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:8px;font-weight:700;flex-shrink:0;transition:all .3s}
+.ds-num.pending{background:var(--t3);color:var(--bg)}
+.ds-num.active{background:var(--c1);color:#000}
+.ds-num.done{background:var(--c7);color:#000}
+
+/* ── LIVE METRICS ── */
+.lm-region{background:var(--bg2);border:1px solid rgba(0,255,136,.1);border-radius:6px;padding:8px 10px}
+.lm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.lm-item{text-align:center}
+.lm-val{font-family:var(--mono);font-size:14px;font-weight:700}
+.lm-lbl{font-family:var(--mono);font-size:7px;color:var(--t3);margin-top:1px}
+
+/* ── TABS FOR SUBTABS ── */
+.sub-tabs{display:flex;gap:4px;margin-bottom:6px}
+.sub-tab{flex:1;padding:6px;border-radius:4px;border:1px solid rgba(0,255,209,.1);background:transparent;color:var(--t3);font-family:var(--mono);font-size:9px;cursor:pointer;text-align:center;transition:all .14s}
+.sub-tab.active{background:rgba(0,255,209,.08);color:var(--c1);border-color:rgba(0,255,209,.25)}
+
+/* ── THINKING CHAIN ── */
+.cot{background:rgba(123,47,255,.05);border:1px solid rgba(123,47,255,.12);border-radius:6px;padding:10px}
+.cot-title{font-family:var(--mono);font-size:9px;color:var(--c3);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.cot-step{font-size:10px;color:var(--t2);padding:3px 0;border-bottom:1px solid rgba(123,47,255,.06);display:flex;gap:6px}
+.cot-step:last-child{border:none}
+.cot-n{color:var(--c3);font-family:var(--mono);flex-shrink:0}
+
+/* ── QUICK CHIPS ── */
+.qchips{display:flex;gap:5px;flex-wrap:wrap}
+.qchip{padding:4px 9px;border-radius:12px;border:1px solid rgba(0,255,209,.1);background:transparent;color:var(--t3);font-family:var(--mono);font-size:9px;cursor:pointer;flex-shrink:0;transition:all .14s;white-space:nowrap}
+.qchip:hover{color:var(--c1);border-color:rgba(0,255,209,.3)}
+
+/* ── SWOT ── */
+.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.swot-box{background:var(--bg2);border-radius:6px;padding:10px}
+.swot-title{font-family:var(--mono);font-size:9px;margin-bottom:6px}
+.swot-item{font-size:10px;color:var(--bg2);padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;gap:5px;line-height:1.4}
+.swot-item span{color:var(--t)}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,rgba(0,255,209,.03),rgba(123,47,255,.03));border:1px solid rgba(0,255,209,.09);border-radius:7px;padding:12px}
+.hero-t{font-family:var(--mono);font-size:12px;color:var(--c1);letter-spacing:2px;margin-bottom:3px}
+.hero-d{font-size:11px;color:var(--t2);line-height:1.6;margin-bottom:9px}
+
+/* ── VISION DROPZONE ── */
+.dropzone{border:2px dashed rgba(0,255,209,.2);border-radius:8px;padding:20px;text-align:center;cursor:pointer;background:rgba(0,255,209,.02);transition:border-color .2s}
+.dropzone:hover{border-color:rgba(0,255,209,.4)}
+.dropzone img{max-width:100%;max-height:180px;border-radius:6px;object-fit:contain}
+
+/* ── INSTALL BANNER ── */
+.install-banner{display:none;align-items:center;gap:10px;padding:8px 12px;background:rgba(123,47,255,.1);border-bottom:1px solid rgba(123,47,255,.2)}
+.install-banner.show{display:flex}
+.ib-text{flex:1;font-size:12px;color:var(--t)}
+.ib-btn{padding:6px 14px;border-radius:5px;background:var(--c3);border:none;color:#fff;font-family:var(--mono);font-size:10px;cursor:pointer}
+.ib-close{background:transparent;border:none;color:var(--t3);font-size:16px;cursor:pointer;flex-shrink:0}
+
+/* SAFE AREA */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  .chat-iw{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- INSTALL BANNER -->
+  <div class="install-banner" id="install-banner">
+    <span class="ib-text">📱 NEXUS AI'yı ana ekrana ekle!</span>
+    <button class="ib-btn" id="install-btn">Yükle</button>
+    <button class="ib-close" onclick="document.getElementById('install-banner').classList.remove('show')">✕</button>
+  </div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-logo">NEXUS</div>
+    <div class="tb-badge">
+      <div class="tb-dot"></div>
+      <div class="tb-label">claude-sonnet-4-6 · 21 Modül · Gerçek AI</div>
+    </div>
+    <div class="tb-time" id="clk">00:00</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-panel="chat">💬 Sohbet</button>
+    <button class="tab" data-panel="reason">🌳 Analiz</button>
+    <button class="tab" data-panel="code">⚡ Kod</button>
+    <button class="tab" data-panel="pp">∞ Post-Prog</button>
+    <button class="tab" data-panel="abstract">🧩 Abstraction</button>
+    <button class="tab" data-panel="declarative">📐 Declarative</button>
+    <button class="tab" data-panel="autoscale">⚖ Auto-Scale</button>
+    <button class="tab" data-panel="deploy">🚀 Deploy</button>
+    <button class="tab" data-panel="heal">💚 Self-Heal</button>
+    <button class="tab" data-panel="fpga">⚡ FPGA</button>
+    <button class="tab" data-panel="lab">🔬 Bilim Lab</button>
+    <button class="tab" data-panel="ar">👁 AR Niyet</button>
+    <button class="tab" data-panel="swarm">🌐 Swarm</button>
+    <button class="tab" data-panel="research">🔎 Araştırma</button>
+    <button class="tab" data-panel="os">🖥 OS Ajan</button>
+    <button class="tab" data-panel="vision">🖼 Görsel</button>
+    <button class="tab" data-panel="prompt">✍ Prompt</button>
+    <button class="tab" data-panel="translate">🔄 Çeviri</button>
+    <button class="tab" data-panel="planner">📅 Planlayıcı</button>
+    <button class="tab" data-panel="lang">🗣 Dil Koçu</button>
+    <button class="tab" data-panel="strategy">♟ Strateji</button>
+  </div>
+
+  <div class="body">
+
+  <!-- ════ CHAT ════ -->
+  <div class="panel active" id="panel-chat">
+    <div class="ph"><div class="ph-title">💬 GERÇEK AI SOHBET</div><span class="ph-badge" style="background:rgba(123,47,255,.07);color:var(--c3);border:1px solid rgba(123,47,255,.13)">claude-sonnet-4-6</span><div class="ph-stat" id="chat-stat">Hazır</div></div>
+    <div class="chat-msgs" id="chat-msgs"></div>
+    <div class="chat-iw">
+      <div class="mode-chips" id="mode-chips">
+        <button class="mode-chip active" data-mode="general">💬 Genel</button>
+        <button class="mode-chip" data-mode="code">⚡ Kod</button>
+        <button class="mode-chip" data-mode="analysis">🔬 Analiz</button>
+        <button class="mode-chip" data-mode="math">∑ Matematik</button>
+        <button class="mode-chip" data-mode="design">🎨 Tasarım</button>
+      </div>
+      <div class="chat-row">
+        <textarea class="chat-ta" id="chat-inp" rows="1" placeholder="Mesaj yaz…"></textarea>
+        <button class="send-btn" id="chat-send" onclick="sendChat()">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1 7h12M7 1l6 6-6 6" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ DEEP REASON ════ -->
+  <div class="panel" id="panel-reason">
+    <div class="ph"><div class="ph-title">🌳 DERİN MUHAKEME</div><span class="ph-badge" style="background:rgba(0,255,209,.07);color:var(--c1);border:1px solid rgba(0,255,209,.13)">MCTS</span><div class="ph-stat" id="reason-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">🎯 Problem</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <select class="sel" id="reason-type"><option value="architecture">Yazılım Mimarisi</option><option value="algorithm">Algoritma</option><option value="debugging">Debug Stratejisi</option><option value="system_design">Sistem Tasarımı</option><option value="math">Matematik</option></select>
+        <textarea class="ta" id="reason-inp" placeholder="Problemini yaz…">Mikroservis mi monolitik mi? 1M kullanıcı, 5 kişilik ekip, hızlı iterasyon gereken SaaS için en iyi mimari.</textarea>
+        <div class="row">
+          <button class="btn" id="reason-btn" onclick="runReason()">🌳 Derin Analiz Başlat</button>
+          <button class="btn btn-p" onclick="reasonExample()">📋 Örnek</button>
+        </div>
+      </div></div>
+      <div class="cot" id="reason-cot" style="display:none"><div class="cot-title"><div class="spinner"></div>GİZLİ DÜŞÜNCE ZİNCİRİ</div><div id="cot-steps"></div></div>
+      <div class="ai-label" id="reason-lbl" style="display:none"><div class="spinner"></div>AI Derin Analiz</div>
+      <div class="ai-box empty" id="reason-out">Analiz başlatıldığında sonuç burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ CODE ════ -->
+  <div class="panel" id="panel-code">
+    <div class="ph"><div class="ph-title">⚡ KOD & DEBUG</div><span class="ph-badge" style="background:rgba(0,255,136,.07);color:var(--c7);border:1px solid rgba(0,255,136,.13)">Sandbox</span><div class="ph-stat" id="code-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="code-wrap">
+        <div class="code-bar">
+          <div style="display:flex;gap:4px"><div class="term-dot" style="background:#FF5F57"></div><div class="term-dot" style="background:#FEBC2E"></div><div class="term-dot" style="background:#28C840"></div></div>
+          <select class="sel" id="code-lang" style="width:90px;padding:3px 6px;font-size:9px" onchange="changeLang()"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="typescript">TypeScript</option><option value="rust">Rust</option></select>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--t2);flex:1" id="code-fn">main.js</div>
+          <button style="padding:4px 12px;background:rgba(0,255,136,.12);border:1px solid rgba(0,255,136,.25);border-radius:3px;color:var(--c7);font-family:var(--mono);font-size:9px;cursor:pointer" onclick="runCode()">▶ Çalıştır</button>
+        </div>
+        <textarea class="code-area" id="code-editor" spellcheck="false">function fibonacci(n, memo = {}) {
+  if (n in memo) return memo[n];
+  if (n <= 1) return n;
+  memo[n] = fibonacci(n-1,memo) + fibonacci(n-2,memo);
+  return memo[n];
+}
+for (let i = 0; i <= 10; i++) {
+  console.log(`fib(${i}) = ${fibonacci(i)}`);
+}</textarea>
+        <div class="code-console" id="code-con"><span class="cc-dim">▶ Çalıştır'a bas veya AI analizi başlat.</span></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-r" onclick="injectBug()">⚠ Bug Ekle</button>
+        <button class="btn btn-p" id="code-analyze-btn" onclick="aiAnalyze()">🤖 AI Analiz</button>
+        <button class="btn btn-g" id="code-fix-btn" onclick="aiFix()">✨ AI Düzelt</button>
+        <button class="btn" id="code-opt-btn" onclick="aiOptimize()">⚡ Optimize</button>
+      </div>
+      <div class="ai-label" id="code-lbl" style="display:none"><div class="spinner"></div>AI Kod Analizi</div>
+      <div class="ai-box empty" id="code-out">AI analizi çalıştırıldığında burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ POST-PROGRAMMING ════ -->
+  <div class="panel" id="panel-pp">
+    <div class="ph"><div class="ph-title">∞ POST-PROGRAMMING</div><span class="ph-badge" style="background:rgba(123,47,255,.07);color:var(--c3);border:1px solid rgba(123,47,255,.13)">Niyet → Kod</span><div class="ph-stat" id="pp-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="hero"><div class="hero-t">KOD YAZMA — NİYET SÖYLE</div><div class="hero-d">For döngüsü yok. If-else yok. Sadece ne istediğini söyle — AI production-ready kodu üretir.</div></div>
+      <div class="card"><div class="card-h">💬 Niyet</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <textarea class="ta" id="pp-inp" style="min-height:80px">Fibonacci sayılarını hesaplayan, memoization kullanan, recursive ve iterative versiyonları karşılaştıran bir sistem yaz</textarea>
+        <div class="row">
+          <select class="sel" id="pp-lang"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="typescript">TypeScript</option><option value="rust">Rust</option></select>
+          <button class="btn btn-p" id="pp-btn" onclick="runPP()">∞ Derle</button>
+        </div>
+        <div class="qchips">
+          <button class="qchip" onclick="document.getElementById('pp-inp').value='JWT auth + rate limiting + bcrypt şifreleme olan kullanıcı kayıt sistemi'">Auth sistemi</button>
+          <button class="qchip" onclick="document.getElementById('pp-inp').value='Sliding window algoritması ile dakikada 1000 istek sınırlayan rate limiter'">Rate limiter</button>
+          <button class="qchip" onclick="document.getElementById('pp-inp').value='LRU eviction ile TTL bazlı önbellekleme sistemi'">Cache</button>
+        </div>
+      </div></div>
+      <div class="ai-label" id="pp-lbl" style="display:none"><div class="spinner"></div>Üretilen Kod</div>
+      <div class="ai-box empty" id="pp-out">Niyet yazıp derlendiğinde kod burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ INSTANT ABSTRACTION ════ -->
+  <div class="panel" id="panel-abstract">
+    <div class="ph"><div class="ph-title">🧩 INSTANT ABSTRACTION</div><span class="ph-badge" style="background:rgba(123,47,255,.07);color:var(--c3);border:1px solid rgba(123,47,255,.13)">1 Cümle → Tam Sistem</span><div class="ph-stat" id="abstract-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">💬 Sistemi Tek Cümlede Anlat</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <textarea class="ta" id="abstract-inp">Saniyede 50 bin isteği karşılayabilen, verileri şifreli tutan, Stripe ve iyzico ile konuşan, fraud tespiti yapan bir ödeme modülü</textarea>
+        <div class="qchips">
+          <button class="qchip" onclick="document.getElementById('abstract-inp').value='Milyonlarca ürünü indeksleyen, anlık fiyat güncelleyen, sepet yöneten ve ödeme işleyen e-ticaret backend'">E-ticaret</button>
+          <button class="qchip" onclick="document.getElementById('abstract-inp').value='Milyonlarca eş zamanlı kullanıcıyı destekleyen, end-to-end şifreli gerçek zamanlı mesajlaşma'">Real-time chat</button>
+          <button class="qchip" onclick="document.getElementById('abstract-inp').value='Büyük veri setlerini otomatik temizleyen, model eğiten, A/B test yapan ML pipeline'">ML Pipeline</button>
+        </div>
+        <button class="btn btn-p" id="abstract-btn" onclick="runAbstract()">🧩 Mimari + Kod + Metrikler Üret</button>
+      </div></div>
+      <div id="abstract-metrics" style="display:none" class="g2"></div>
+      <div class="sub-tabs" id="abstract-tabs" style="display:none">
+        <button class="sub-tab active" onclick="showAbstractTab('arch',this)">🏗 Mimari</button>
+        <button class="sub-tab" onclick="showAbstractTab('code',this)">⚡ Kod</button>
+      </div>
+      <div class="ai-label" id="abstract-lbl" style="display:none"><div class="spinner"></div>Sistem Üretiliyor</div>
+      <div class="ai-box empty" id="abstract-out">Tek cümle yazıp üretildiğinde mimari + metrikler burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ DECLARATIVE ════ -->
+  <div class="panel" id="panel-declarative">
+    <div class="ph"><div class="ph-title">📐 DECLARATIVE DEV</div><span class="ph-badge" style="background:rgba(0,255,209,.07);color:var(--c1);border:1px solid rgba(0,255,209,.13)">Kural → AST → Kod</span><div class="ph-stat" id="decl-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">📋 Sistem Kısıtları</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <textarea class="ta ta-mono" id="decl-inp" style="min-height:160px">sistem: ödeme modülü
+kısıtlar:
+  - saniyede 50,000 istek
+  - AES-256 şifreleme
+  - PCI-DSS uyumlu
+  - maksimum 200ms gecikme
+  - Stripe + iyzico entegrasyonu
+  - retry (3x) mekanizması
+beklenen çıktı:
+  - ödeme endpoint
+  - webhook alıcısı
+  - fraud tespiti</textarea>
+        <div class="row">
+          <select class="sel" id="decl-lang"><option value="typescript">TypeScript</option><option value="python">Python</option><option value="rust">Rust</option><option value="go">Go</option></select>
+          <button class="btn" id="decl-btn" onclick="runDeclarative()">📐 Derle</button>
+        </div>
+        <div class="qchips">
+          <button class="qchip" onclick="setDeclTemplate('auth')">Auth Sistemi</button>
+          <button class="qchip" onclick="setDeclTemplate('rate')">Rate Limiter</button>
+          <button class="qchip" onclick="setDeclTemplate('cache')">Cache Katmanı</button>
+        </div>
+      </div></div>
+      <div class="sub-tabs" id="decl-tabs" style="display:none">
+        <button class="sub-tab active" onclick="showDeclTab('code',this)">⚡ Kod</button>
+        <button class="sub-tab" onclick="showDeclTab('ast',this)">🌳 AST Analizi</button>
+      </div>
+      <div class="ai-label" id="decl-lbl" style="display:none"><div class="spinner"></div>Declarative Derleme</div>
+      <div class="ai-box empty" id="decl-out">Kısıtları tanımlayıp derlendiğinde kod burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ AUTO-SCALE ════ -->
+  <div class="panel" id="panel-autoscale">
+    <div class="ph"><div class="ph-title">⚖ AUTO-SCALE ARCHITECT</div><span class="ph-badge" style="background:rgba(255,107,53,.07);color:var(--c6);border:1px solid rgba(255,107,53,.13)">Bottleneck → Çözüm</span><div class="ph-stat" id="autoscale-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">📊 Veri Akış Diyagramı</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <textarea class="ta ta-mono" id="autoscale-inp" style="min-height:160px">kullanıcılar: 10M aktif
+veri: 500GB/gün yazma, 5TB/gün okuma
+servisler:
+  - kullanıcı servisi
+  - ürün kataloğu (arama dahil)
+  - sipariş yönetimi
+  - bildirim servisi
+  - ödeme işleme
+trafik: 09:00-11:00 5x spike, Black Friday 50x
+hedef: p99 < 100ms, 99.99% uptime</textarea>
+        <div class="row">
+          <button class="btn btn-o" id="autoscale-btn" onclick="runAutoscale()">⚖ Mimari Üret</button>
+          <button class="qchip" onclick="setAutoscaleTemplate('saas')">SaaS</button>
+          <button class="qchip" onclick="setAutoscaleTemplate('fintech')">Fintech</button>
+        </div>
+      </div></div>
+      <div id="autoscale-analysis" style="display:none;display:flex;flex-direction:column;gap:6px"></div>
+      <div class="ai-label" id="autoscale-lbl" style="display:none"><div class="spinner"></div>Auto-Scale Raporu</div>
+      <div class="ai-box empty" id="autoscale-out">Diyagramı tanımlayıp analiz başlatıldığında mimari raporu burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ GLOBAL DEPLOY ════ -->
+  <div class="panel" id="panel-deploy">
+    <div class="ph"><div class="ph-title">🚀 GLOBAL DEPLOY</div><span class="ph-badge" style="background:rgba(0,255,136,.07);color:var(--c7);border:1px solid rgba(0,255,136,.13)">Altyapı Görünmez</span><div class="ph-stat" id="deploy-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">📋 İş Mantığı</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <textarea class="ta ta-mono" id="deploy-inp" style="min-height:140px">uygulama: e-ticaret PWA
+stack: Next.js + PostgreSQL + Redis
+özellikler:
+  - ürün kataloğu (10K ürün)
+  - sepet ve ödeme
+  - kullanıcı hesapları
+hedef bölgeler: Türkiye, Almanya, ABD
+trafik: 100K/gün
+kritik: KVKK uyumlu, şifreli veri</textarea>
+        <button class="btn btn-g" id="deploy-btn" onclick="runDeploy()">🚀 Sıfır Downtime Deploy</button>
+      </div></div>
+      <div id="deploy-steps-wrap" style="display:none;flex-direction:column;gap:4px"></div>
+      <div id="live-metrics-wrap" style="display:none;flex-direction:column;gap:6px"></div>
+      <div class="ai-label" id="deploy-lbl" style="display:none"><div class="spinner"></div>Deploy Raporu</div>
+      <div class="ai-box empty" id="deploy-out">Deploy başlatıldığında pipeline animasyonu ve canlı metrikler burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ SELF-HEAL ════ -->
+  <div class="panel" id="panel-heal">
+    <div class="ph"><div class="ph-title">💚 SELF-HEALING GRID</div><span class="ph-badge" style="background:rgba(0,255,136,.07);color:var(--c7);border:1px solid rgba(0,255,136,.13)">Live-Patch AI</span><div class="ph-stat" id="heal-stat">Tüm sistemler sağlıklı</div></div>
+    <div class="scroll">
+      <div class="g3">
+        <div class="sbox"><div class="sv">99.999%</div><div class="sl">UPTIME</div></div>
+        <div class="sbox"><div class="sv" id="heal-patches">0</div><div class="sl">AI PATCH</div></div>
+        <div class="sbox"><div class="sv" id="heal-attacks">0</div><div class="sl">ÖNLENEN</div></div>
+      </div>
+      <div id="grid-nodes" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div class="row">
+        <button class="btn btn-r" id="attack-btn" onclick="simAttack()">⚔ Siber Saldırı</button>
+        <button class="btn btn-o" id="hw-btn" onclick="simHW()">💥 HW Arızası</button>
+        <button class="btn btn-g" onclick="healAll()">💚 Tümünü Onar</button>
+      </div>
+      <div class="ai-label" id="heal-lbl" style="display:none"><div class="spinner"></div>AI Self-Healing Raporu</div>
+      <div class="ai-box empty" id="heal-out">Saldırı simüle edildiğinde AI analizi burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ FPGA ════ -->
+  <div class="panel" id="panel-fpga">
+    <div class="ph"><div class="ph-title">⚡ FPGA OPTİMİZER</div><span class="ph-badge" style="background:rgba(255,184,0,.07);color:var(--c4);border:1px solid rgba(255,184,0,.13)">Transistör Seviye</span><div class="ph-stat" id="fpga-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">🔧 Optimizasyon Hedefi</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <select class="sel" id="fpga-task"><option value="neural_network">Nöral Ağ İnferens</option><option value="cryptography">Kriptografi Hızlandırıcı</option><option value="physics_sim">Fizik Simülasyonu</option><option value="image_proc">Görüntü İşleme</option><option value="compression">Veri Sıkıştırma</option></select>
+        <textarea class="ta" id="fpga-desc" style="min-height:55px" placeholder="Ek bağlam (opsiyonel)…"></textarea>
+        <button class="btn btn-y" id="fpga-btn" onclick="runFPGA()">⚡ Transistör Analizi Yap</button>
+      </div></div>
+      <div class="ai-label" id="fpga-lbl" style="display:none"><div class="spinner"></div>FPGA Raporu</div>
+      <div class="ai-box empty" id="fpga-out">Görev seçilip analiz başlatıldığında FPGA raporu burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ SCIENCE LAB ════ -->
+  <div class="panel" id="panel-lab">
+    <div class="ph"><div class="ph-title">🔬 BİLİM LAB</div><span class="ph-badge" style="background:rgba(0,255,136,.07);color:var(--c7);border:1px solid rgba(0,255,136,.13)">İnsansız Döngü</span><div class="ph-stat" id="lab-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">🧪 Araştırma Hedefi</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <select class="sel" id="lab-type"><option value="battery">Yeni Nesil Batarya</option><option value="superconductor">Oda Sıc. Süperiletken</option><option value="catalyst">Yeşil Hidrojen Katalizörü</option><option value="drug">İlaç Molekülü Tasarımı</option><option value="material">Akıllı Malzeme</option></select>
+        <textarea class="ta" id="lab-custom" style="min-height:55px" placeholder="Özel kısıtlamalar (opsiyonel)…"></textarea>
+        <button class="btn btn-g" id="lab-btn" onclick="runLab()">🔬 İnsansız Bilim Döngüsü</button>
+      </div></div>
+      <div id="lab-steps-wrap" style="display:flex;flex-direction:column;gap:5px"></div>
+      <div class="ai-label" id="lab-lbl" style="display:none"><div class="spinner"></div>Bilim Lab Sonuçları</div>
+      <div class="ai-box empty" id="lab-out">Deney başlatıldığında sonuçlar burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ AR INTENT ════ -->
+  <div class="panel" id="panel-ar">
+    <div class="ph"><div class="ph-title">👁 AR NİYET ALGILAMA</div><span class="ph-badge" style="background:rgba(0,184,255,.07);color:var(--c5);border:1px solid rgba(0,184,255,.13)">Ekransız Arayüz</span><div class="ph-stat" id="ar-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">💭 Bağlamı Tanımla</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:11px;color:var(--t2);line-height:1.6">Şu anki durumunu anlat. AR sistemi ne istediğini tahmin eder.</div>
+        <textarea class="ta" id="ar-inp" style="min-height:75px">Sabah ofisteyim, React projemde TypeScript hataları var, 2 saat içinde teslim etmem gerekiyor, kahvem bitti</textarea>
+        <button class="btn btn-b" id="ar-btn" onclick="runAR()">👁 Niyeti Tahmin Et</button>
+      </div></div>
+      <div id="ar-intents-wrap" style="display:flex;flex-direction:column;gap:5px"></div>
+      <div class="ai-label" id="ar-lbl" style="display:none"><div class="spinner"></div>AR Niyet Analizi</div>
+      <div class="ai-box empty" id="ar-out">Bağlam tanımlanıp analiz başlatıldığında AR tahminleri burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ SWARM ════ -->
+  <div class="panel" id="panel-swarm">
+    <div class="ph"><div class="ph-title">🌐 EDGE SWARM</div><span class="ph-badge" style="background:rgba(0,184,255,.07);color:var(--c5);border:1px solid rgba(0,184,255,.13)">Sürü Zekası</span><div class="ph-stat" id="swarm-stat">4 düğüm aktif</div></div>
+    <div class="scroll">
+      <div class="g3">
+        <div class="sbox"><div class="sv">4.2M</div><div class="sl">CİHAZ</div></div>
+        <div class="sbox"><div class="sv" id="swarm-tasks">0</div><div class="sl">GÖREV</div></div>
+        <div class="sbox"><div class="sv" id="swarm-mode" style="font-size:13px">AKTİF</div><div class="sl">MOD</div></div>
+      </div>
+      <div id="swarm-devices" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div class="card"><div class="card-h">🌐 Dağıtık Görev</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <textarea class="ta" id="swarm-inp" style="min-height:60px">Dünyadaki akıllı telefon ve IoT cihazlarının hesaplama gücünü birleştirerek iklim modeli simülasyonu çalıştır</textarea>
+        <div class="row">
+          <button class="btn btn-b" id="swarm-btn" onclick="runSwarm()">→ Görevi Dağıt</button>
+          <button class="btn btn-r" onclick="toggleOffline()">⊗ Bulut Kes</button>
+        </div>
+      </div></div>
+      <div class="ai-label" id="swarm-lbl" style="display:none"><div class="spinner"></div>Swarm Analizi</div>
+      <div class="ai-box empty" id="swarm-out">Görev dağıtıldığında AI analizi burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ RESEARCH ════ -->
+  <div class="panel" id="panel-research">
+    <div class="ph"><div class="ph-title">🔎 DERİN ARAŞTIRMA</div><span class="ph-badge" style="background:rgba(123,47,255,.07);color:var(--c3);border:1px solid rgba(123,47,255,.13)">AI Analiz</span><div class="ph-stat" id="research-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">🔎 Araştırma Sorusu</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <textarea class="ta" id="research-inp" style="min-height:80px">Post-programming çağında hangi programlama dilleri hayatta kalacak ve hangi meslekler ortadan kalkacak?</textarea>
+        <div class="row">
+          <select class="sel" id="research-depth"><option value="overview">Genel Bakış</option><option value="deep">Derinlemesine</option><option value="technical">Teknik Detay</option><option value="comparative">Karşılaştırmalı</option></select>
+          <button class="btn btn-p" id="research-btn" onclick="runResearch()">🔎 Araştır</button>
+        </div>
+      </div></div>
+      <div class="ai-label" id="research-lbl" style="display:none"><div class="spinner"></div>Araştırma Raporu</div>
+      <div class="ai-box empty" id="research-out">Araştırma başlatıldığında kapsamlı rapor burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ OS AGENT ════ -->
+  <div class="panel" id="panel-os">
+    <div class="ph"><div class="ph-title">🖥 OS AJANI</div><span class="ph-badge" style="background:rgba(0,255,136,.07);color:var(--c7);border:1px solid rgba(0,255,136,.13)">AI Terminal</span><div class="ph-stat" id="os-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="term"><div class="term-bar"><div style="display:flex;gap:4px"><div class="term-dot" style="background:#FF5F57"></div><div class="term-dot" style="background:#FEBC2E"></div><div class="term-dot" style="background:#28C840"></div></div><div style="font-family:var(--mono);font-size:9px;color:var(--t2);flex:1;text-align:center">nexus@ai-os — bash</div></div><div class="term-body" id="term-body"><span class="t-ok">Nexus AI Terminal hazır<br></span><span class="t-prompt">nexus@os:~$ </span><span class="csr"></span></div></div>
+      <div class="row">
+        <input class="inp" id="os-inp" placeholder="Komut veya doğal dil: 'dosyaları listele', 'bug bul'…">
+        <button class="btn" id="os-btn" onclick="runOS()">→</button>
+      </div>
+      <div class="qchips">
+        <button class="qchip" onclick="osQuick('ls -la')">ls -la</button>
+        <button class="qchip" onclick="osQuick('git status')">git status</button>
+        <button class="qchip" onclick="osQuick('npm run build')">npm build</button>
+        <button class="qchip" onclick="osQuick('bellek kullanımını kontrol et')">bellek</button>
+        <button class="qchip" onclick="osQuick('projedeki olası bugları bul')">bug bul</button>
+      </div>
+      <div class="ai-label" id="os-lbl" style="display:none"><div class="spinner"></div>AI Terminal Yorumu</div>
+      <div class="ai-box empty" id="os-out">Komut çalıştırıldığında AI yorumu burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ VISION ════ -->
+  <div class="panel" id="panel-vision">
+    <div class="ph"><div class="ph-title">🖼 GÖRSEL ANALİZ</div><span class="ph-badge" style="background:rgba(224,64,251,.07);color:var(--c8);border:1px solid rgba(224,64,251,.13)">Vision AI</span><div class="ph-stat" id="vision-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">📤 Görsel Yükle</div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('img-input').click()">
+          <img id="img-preview" style="display:none;max-width:100%;max-height:180px;border-radius:6px;object-fit:contain">
+          <div id="dropzone-text" style="color:var(--t3);font-family:var(--mono);font-size:11px">📤 Resim, ekran görüntüsü veya fotoğraf seç<br><span style="font-size:9px;color:var(--t3)">JPG, PNG, GIF, WEBP</span></div>
+        </div>
+        <input type="file" id="img-input" accept="image/*" style="display:none" onchange="handleImg(this)">
+        <textarea class="ta" id="vision-q" style="min-height:55px">Bu görseli detaylıca analiz et. Ne görüyorsun, ne anlama geliyor?</textarea>
+        <div class="qchips">
+          <button class="qchip" onclick="document.getElementById('vision-q').value='Detaylı açıkla'">Açıkla</button>
+          <button class="qchip" onclick="document.getElementById('vision-q').value='Bu bir UI tasarımı ise sorunları ve iyileştirmeleri söyle'">UI Analiz</button>
+          <button class="qchip" onclick="document.getElementById('vision-q').value='Görseldeki tüm metni çıkar'">Metin Çıkar</button>
+          <button class="qchip" onclick="document.getElementById('vision-q').value='Kod veya hata mesajı varsa açıkla ve çöz'">Kod/Hata</button>
+        </div>
+        <button class="btn" id="vision-btn" onclick="runVision()" disabled>🖼 Görseli Analiz Et</button>
+      </div></div>
+      <div class="ai-label" id="vision-lbl" style="display:none"><div class="spinner"></div>Vision AI Analizi</div>
+      <div class="ai-box empty" id="vision-out">Görsel yüklenip analiz başlatıldığında sonuç burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ PROMPT ENGINEER ════ -->
+  <div class="panel" id="panel-prompt">
+    <div class="ph"><div class="ph-title">✍ PROMPT MÜHENDİSİ</div><span class="ph-badge" style="background:rgba(255,184,0,.07);color:var(--c4);border:1px solid rgba(255,184,0,.13)">Optimize & A/B</span><div class="ph-stat" id="prompt-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">📝 Ham Prompt</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <textarea class="ta" id="prompt-inp" style="min-height:80px">ChatGPT'e Python kodu yaz</textarea>
+        <div class="row">
+          <select class="sel" id="prompt-goal"><option value="production">Production-Ready</option><option value="creative">Yaratıcı</option><option value="concise">Kısa & Öz</option><option value="detailed">Çok Detaylı</option></select>
+        </div>
+        <div class="row">
+          <button class="btn btn-y" id="prompt-btn" onclick="runPrompt()">✨ Optimize Et</button>
+          <button class="btn btn-p" id="ab-btn" onclick="runAB()">⚗ A/B Test</button>
+        </div>
+      </div></div>
+      <div id="ab-results" style="display:none;flex-direction:column;gap:6px"></div>
+      <div class="ai-label" id="prompt-lbl" style="display:none"><div class="spinner"></div>Optimize Edilmiş Prompt</div>
+      <div class="ai-box empty" id="prompt-out">Prompt optimize edildiğinde burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ CODE TRANSLATE ════ -->
+  <div class="panel" id="panel-translate">
+    <div class="ph"><div class="ph-title">🔄 KOD DİL ÇEVİRİCİ</div><span class="ph-badge" style="background:rgba(0,184,255,.07);color:var(--c5);border:1px solid rgba(0,184,255,.13)">11 Dil</span><div class="ph-stat" id="trans-stat">Hazır</div></div>
+    <div class="scroll">
+      <div style="display:flex;gap:8px;align-items:center">
+        <select class="sel" id="trans-from"><option value="python">Python</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="rust">Rust</option><option value="go">Go</option><option value="java">Java</option><option value="c++">C++</option></select>
+        <div style="color:var(--c1);font-family:var(--mono);font-size:18px;flex-shrink:0">→</div>
+        <select class="sel" id="trans-to"><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="rust">Rust</option><option value="go">Go</option><option value="python">Python</option><option value="kotlin">Kotlin</option><option value="swift">Swift</option></select>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><div style="font-family:var(--mono);font-size:9px;color:var(--t2)">Çevrilecek kod</div><label style="display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;color:var(--t2);cursor:pointer;margin-left:auto"><input type="checkbox" id="trans-explain" style="accent-color:var(--c1)">Satır açıklama</label></div>
+        <textarea class="code-area" id="trans-code">def fibonacci(n, memo={}):
+    if n in memo: return memo[n]
+    if n <= 1: return n
+    memo[n] = fibonacci(n-1,memo) + fibonacci(n-2,memo)
+    return memo[n]
+
+for i in range(11):
+    print(f"fib({i}) = {fibonacci(i)}")</textarea>
+      </div>
+      <button class="btn btn-b" id="trans-btn" onclick="runTranslate()">🔄 Çevir</button>
+      <div class="ai-label" id="trans-lbl" style="display:none"><div class="spinner"></div>Çevrilen Kod</div>
+      <div class="ai-box empty" id="trans-out">Çevirilen kod burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ PLANNER ════ -->
+  <div class="panel" id="panel-planner">
+    <div class="ph"><div class="ph-title">📅 AI GÜNLÜK PLANLAYICI</div><span class="ph-badge" style="background:rgba(0,255,136,.07);color:var(--c7);border:1px solid rgba(0,255,136,.13)">Verimlilik Koçu</span><div class="ph-stat" id="planner-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">📋 Bugünkü Görevler</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <textarea class="ta ta-mono" id="planner-tasks" style="min-height:100px">- PWA portal güncelle
+- 101 Okey bug fix
+- AdMob entegrasyonu test et
+- Yeni oyun fikri araştır
+- Play Store görselleri hazırla</textarea>
+        <textarea class="ta" id="planner-ctx" style="min-height:55px">Android telefonda çalışıyorum, Termux kullanıyorum, 8 saat zamanım var, sabah daha verimliyim</textarea>
+        <button class="btn btn-g" id="planner-btn" onclick="runPlanner()">📅 AI Plan Oluştur</button>
+      </div></div>
+      <div id="todo-list" style="display:none" class="card">
+        <div class="card-h">✅ Görev Listesi — <span id="todo-progress">0/0</span></div>
+        <div id="todo-items" style="padding:8px 12px;display:flex;flex-direction:column;gap:4px"></div>
+      </div>
+      <div class="ai-label" id="planner-lbl" style="display:none"><div class="spinner"></div>AI Günlük Plan</div>
+      <div class="ai-box empty" id="planner-out">Plan oluşturulduğunda burada görünecek.</div>
+    </div>
+  </div>
+
+  <!-- ════ LANG COACH ════ -->
+  <div class="panel" id="panel-lang">
+    <div class="ph"><div class="ph-title">🗣 DİL KOÇU</div><span class="ph-badge" style="background:rgba(255,107,53,.07);color:var(--c6);border:1px solid rgba(255,107,53,.13)">Konuşma Pratiği</span><div class="ph-stat" id="lang-stat">Hazır</div></div>
+    <div id="lang-setup" style="display:flex;flex:1;flex-direction:column;overflow:hidden">
+      <div class="scroll">
+        <div class="card"><div class="card-h">🌍 Dil & Seviye Seç</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+          <select class="sel" id="lang-target"><option value="english">İngilizce</option><option value="german">Almanca</option><option value="spanish">İspanyolca</option><option value="french">Fransızca</option><option value="japanese">Japonca</option><option value="arabic">Arapça</option></select>
+          <select class="sel" id="lang-level"><option value="beginner">A1-A2 Başlangıç</option><option value="intermediate">B1-B2 Orta</option><option value="advanced">C1-C2 İleri</option></select>
+          <textarea class="ta" id="lang-topic" style="min-height:55px">Teknoloji ve yapay zeka hakkında konuşmak istiyorum</textarea>
+          <button class="btn btn-o" onclick="startLang()">🗣 Oturumu Başlat</button>
+        </div></div>
+      </div>
+    </div>
+    <div id="lang-chat" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+      <div class="chat-msgs" id="lang-msgs"></div>
+      <div class="chat-iw">
+        <div class="row" style="margin-bottom:6px">
+          <button class="btn" style="font-size:9px;padding:4px 8px" onclick="resetLang()">🔄 Yeniden</button>
+          <button class="btn" style="font-size:9px;padding:4px 8px" onclick="document.getElementById('lang-inp').value='Can you help me with grammar?'">Gramer yardımı</button>
+        </div>
+        <div class="chat-row">
+          <textarea class="chat-ta" id="lang-inp" rows="1" placeholder="Dil pratiği yap…"></textarea>
+          <button class="send-btn" id="lang-send" onclick="sendLang()">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1 7h12M7 1l6 6-6 6" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ STRATEGY ════ -->
+  <div class="panel" id="panel-strategy">
+    <div class="ph"><div class="ph-title">♟ STRATEJİ DANIŞMANI</div><span class="ph-badge" style="background:rgba(123,47,255,.07);color:var(--c3);border:1px solid rgba(123,47,255,.13)">AI Advisor</span><div class="ph-stat" id="strategy-stat">Hazır</div></div>
+    <div class="scroll">
+      <div class="card"><div class="card-h">🎯 Durumu Anlat</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+        <select class="sel" id="strategy-domain"><option value="startup">Startup & Girişim</option><option value="product">Ürün Yönetimi</option><option value="marketing">Pazarlama & Büyüme</option><option value="tech">Teknik Liderlik</option><option value="career">Kariyer</option></select>
+        <textarea class="ta" id="strategy-inp" style="min-height:90px">Mobil oyun geliştiriyorum, Play Store'da yayındayım ama indirme sayım düşük. Rakipler çok var. AdMob geliri beklediğim kadar değil. Ne yapmalıyım?</textarea>
+        <div class="row">
+          <button class="btn btn-p" id="strategy-btn" onclick="runStrategy()">♟ Strateji Analizi</button>
+          <button class="btn" id="swot-btn" onclick="runSWOT()">📊 SWOT</button>
+        </div>
+      </div></div>
+      <div id="swot-results" style="display:none" class="swot-grid"></div>
+      <div class="ai-label" id="strategy-lbl" style="display:none"><div class="spinner"></div>Strateji Analizi</div>
+      <div class="ai-box empty" id="strategy-out">Durum tanımlanıp analiz başlatıldığında burada görünecek.</div>
+    </div>
+  </div>
+
+  </div><!-- /body -->
+</div><!-- /shell -->
+
+<script>
+// ══════════════════════════════════════
+//   NEXUS AI — ENGINE
+// ══════════════════════════════════════
+const MODEL = "claude-sonnet-4-6";
+
+async function callClaude(messages, system, maxTokens=1000) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:MODEL, max_tokens:maxTokens, system, messages})
+  });
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`HTTP ${res.status}`);}
+  const d=await res.json();
+  return d.content?.[0]?.text||"";
+}
+
+// ── STATE ──
+const ST = {
+  chatHistory:[], chatMode:"general",
+  langHistory:[], langActive:false,
+  swarmOffline:false, swarmTaskCount:0,
+  healPatches:0, healAttacks:0,
+  imgData:null,
+  abstractArchText:"", abstractCodeText:"",
+  declCodeText:"", declASTText:"",
+  deployInterval:null,
+  todoItems:[], todoDone:new Set(),
+};
+
+const GRID_NODES = [
+  {id:0,name:"DB-MASTER-01",icon:"🗄",region:"EU-West",health:100,status:"healthy",latency:2},
+  {id:1,name:"API-GATEWAY-A",icon:"⚙",region:"US-East",health:100,status:"healthy",latency:1},
+  {id:2,name:"CDN-EDGE-TK",icon:"🌐",region:"Turkey",health:100,status:"healthy",latency:3},
+  {id:3,name:"COMPUTE-01",icon:"💻",region:"Asia-SG",health:100,status:"healthy",latency:2},
+];
+
+const SWARM_DEVS = [
+  {id:0,name:"PHONE-POOL",icon:"📱",type:"2.1M Akıllı Telefon",load:78},
+  {id:1,name:"VEHICLE-NET",icon:"🚗",type:"840K Araç",load:45},
+  {id:2,name:"IOT-SENSORS",icon:"🔌",type:"1.1M IoT",load:23},
+  {id:3,name:"EDGE-SERVERS",icon:"🖥",type:"180K Sunucu",load:62},
+];
+
+const DEPLOY_STEPS = [
+  {id:"analyze", label:"İş Mantığı Analizi", desc:"Bağımlılıklar, güvenlik, optimizasyon"},
+  {id:"build",   label:"Optimal Build",       desc:"Tree-shaking, code splitting"},
+  {id:"container",label:"Container İmaj",     desc:"Multi-stage Docker build"},
+  {id:"security",label:"Güvenlik Taraması",   desc:"CVE, SAST, dependency audit"},
+  {id:"staging", label:"Staging Test",        desc:"Smoke, integration, load test"},
+  {id:"regions", label:"Bölgesel Deploy",     desc:"TR, DE, US edge node'larına"},
+  {id:"dns",     label:"DNS & CDN",           desc:"GeoDNS, SSL/TLS, edge cache"},
+  {id:"monitor", label:"İzleme Aktifleştirme",desc:"APM, alerting, tracing"},
+  {id:"canary",  label:"Canary Deploy",       desc:"%5 → %25 → %100 trafik"},
+  {id:"live",    label:"Canlıya Alındı",      desc:"Tüm bölgeler aktif"},
+];
+
+const LAB_STEPS = ["AI Hipotez Oluşturma","Reaktanlar & Koşullar","Robot Kol Simülasyonu","Sonuç Ölçümü","Formül Optimizasyonu","İnsansız Raporlama"];
+const LANG_NAMES = {english:"İngilizce",german:"Almanca",spanish:"İspanyolca",french:"Fransızca",japanese:"Japonca",arabic:"Arapça"};
+
+// ── UTIL ──
+function ts(){return new Date().toLocaleTimeString("tr",{hour:"2-digit",minute:"2-digit"});}
+function ri(a,b){return Math.floor(a+Math.random()*(b-a));}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function el(id){return document.getElementById(id);}
+
+function showAI(outId, lblId, text, loading){
+  const o=el(outId), l=el(lblId);
+  if(l) l.style.display = (loading||text) ? "flex":"none";
+  if(!o) return;
+  o.classList.remove("empty","loading");
+  if(loading){o.classList.add("loading");o.textContent="⏳ AI düşünüyor…";}
+  else if(!text){o.classList.add("empty");o.textContent="Çalıştırıldığında sonuç burada görünecek.";}
+  else{o.textContent=text;}
+}
+
+function setBusy(btnId, busy, label){
+  const b=el(btnId);
+  if(!b)return;
+  b.disabled=busy;
+  if(label) b.textContent=busy?`⏳ ${label}…`:b.getAttribute("data-orig")||label;
+}
+
+// Init btn orig labels
+window.addEventListener("DOMContentLoaded",()=>{
+  document.querySelectorAll(".btn[id]").forEach(b=>{b.setAttribute("data-orig",b.textContent.trim());});
+});
+
+async function streamOut(outId, lblId, messages, system, maxTokens=1000){
+  showAI(outId, lblId, "", true);
+  try{
+    const text = await callClaude(messages, system, maxTokens);
+    showAI(outId, lblId, text, false);
+    return text;
+  }catch(e){
+    showAI(outId, lblId, "⚠ Hata: "+e.message, false);
+    el(outId).style.color="var(--c2)";
+    throw e;
+  }
+}
+
+// ── CLOCK & TABS ──
+setInterval(()=>{
+  const n=new Date();
+  el("clk").textContent=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+},1000);
+
+document.querySelectorAll(".tab").forEach(t=>{
+  t.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    el("panel-"+t.dataset.panel)?.classList.add("active");
+  });
+});
+
+// ── INIT UI ──
+(function init(){
+  // Chat welcome
+  addMsg("chat-msgs","ai","Merhaba! Ben NEXUS AI — claude-sonnet-4-6 ile çalışıyorum. 21 modül aktif. Soru sor veya üstteki sekmelerden modül seç.");
+  // Grid nodes
+  buildGrid();
+  // Swarm devices
+  buildSwarm();
+  // Swarm load update
+  setInterval(()=>{
+    SWARM_DEVS.forEach(d=>{d.load=Math.max(10,Math.min(95,d.load+ri(-5,6)));});
+    buildSwarm();
+  },3000);
+  // Mode chips
+  document.querySelectorAll(".mode-chip").forEach(c=>{
+    c.addEventListener("click",()=>{
+      document.querySelectorAll(".mode-chip").forEach(x=>x.classList.remove("active"));
+      c.classList.add("active");
+      ST.chatMode=c.dataset.mode;
+    });
+  });
+  // Chat textarea enter
+  const cta=el("chat-inp");
+  if(cta){
+    cta.addEventListener("input",()=>{cta.style.height="auto";cta.style.height=Math.min(cta.scrollHeight,100)+"px";});
+    cta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat();}});
+  }
+  const lta=el("lang-inp");
+  if(lta){
+    lta.addEventListener("input",()=>{lta.style.height="auto";lta.style.height=Math.min(lta.scrollHeight,100)+"px";});
+    lta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendLang();}});
+  }
+  const osi=el("os-inp");
+  if(osi) osi.addEventListener("keydown",e=>{if(e.key==="Enter")runOS();});
+})();
+
+// ── CHAT HELPERS ──
+function addMsg(containerId, role, text, time){
+  const c=el(containerId);
+  if(!c)return;
+  const d=document.createElement("div");
+  d.className="msg-row"+(role==="user"?" user":"");
+  d.innerHTML=`<div class="msg-av ${role==='ai'?'ai':'usr'}">${role==="ai"?"N":"S"}</div>
+    <div class="msg-body">
+      <div class="bubble ${role==='ai'?'ai':'user'}">${esc(text)}</div>
+      <div class="msg-time">${time||ts()}</div>
+    </div>`;
+  c.appendChild(d);
+  c.scrollTop=c.scrollHeight;
+}
+
+function addTyping(containerId){
+  const id="typing-"+Date.now();
+  const c=el(containerId);
+  if(!c)return id;
+  const d=document.createElement("div");
+  d.className="msg-row";d.id=id;
+  d.innerHTML=`<div class="msg-av ai">N</div><div class="msg-body"><div class="bubble ai"><div class="typing-dots"><div class="td"></div><div class="td"></div><div class="td"></div></div></div></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+  return id;
+}
+
+function removeTyping(id){el(id)?.remove();}
+
+// ── CHAT ──
+const MODE_SYS = {
+  general:"Sen NEXUS AI'sın — güçlü bir AI asistan. Türkçe yanıt ver, net ve faydalı ol.",
+  code:"Sen NEXUS AI Kod Uzmanısın. Kod sorularını açıklayıcı, çalışan örneklerle yanıtla. Türkçe açıkla.",
+  analysis:"Sen NEXUS AI Analiz Uzmanısın. Derin, kanıta dayalı analizler yap. Türkçe.",
+  math:"Sen NEXUS AI Matematik Uzmanısın. Adım adım çöz. Türkçe.",
+  design:"Sen NEXUS AI Tasarım Danışmanısın. UI/UX rehberliği yap. Türkçe.",
+};
+
+async function sendChat(){
+  const inp=el("chat-inp");
+  const text=inp.value.trim();
+  if(!text||el("chat-send").disabled)return;
+  inp.value="";inp.style.height="auto";
+  addMsg("chat-msgs","user",text);
+  ST.chatHistory.push({role:"user",content:text});
+  const tid=addTyping("chat-msgs");
+  el("chat-send").disabled=true;
+  el("chat-stat").textContent="AI düşünüyor…";
+  try{
+    const resp=await callClaude(ST.chatHistory,MODE_SYS[ST.chatMode]||MODE_SYS.general,1000);
+    removeTyping(tid);
+    addMsg("chat-msgs","ai",resp);
+    ST.chatHistory.push({role:"assistant",content:resp});
+    if(ST.chatHistory.length>16)ST.chatHistory=ST.chatHistory.slice(-14);
+    el("chat-stat").textContent="Hazır";
+  }catch(e){
+    removeTyping(tid);
+    addMsg("chat-msgs","ai","⚠ Hata: "+e.message);
+    el("chat-stat").textContent="Hata";
+  }
+  el("chat-send").disabled=false;
+}
+
+// ── DEEP REASON ──
+const REASON_EXAMPLES = {
+  architecture:"Mikroservis mi monolitik mi? 1M kullanıcı, 5 kişilik ekip, hızlı iterasyon gereken SaaS için en iyi mimari.",
+  algorithm:"Büyük e-ticaret sitesi için ürün arama: Fuzzy matching mi, TF-IDF mi, embedding tabanlı semantik arama mı?",
+  debugging:"React useEffect sonsuz döngüye giriyor. State güncellenince tekrar tetikleniyor. Nasıl çözerim?",
+  system_design:"Twitter benzeri platform: saniyede 10,000 tweet, 100M kullanıcı. DB, cache, CDN mimarisi.",
+  math:"Monte Carlo simülasyonu ile π sayısını hesapla ve matematiksel olarak neden yakınsadığını açıkla.",
+};
+
+function reasonExample(){
+  el("reason-inp").value=REASON_EXAMPLES[el("reason-type").value]||"";
+}
+
+async function runReason(){
+  const btn=el("reason-btn");
+  const input=el("reason-inp").value.trim();
+  if(!input||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Analiz ediliyor…";
+  el("reason-stat").textContent="Çalışıyor…";
+  // CoT animation
+  const cotEl=el("reason-cot");
+  cotEl.style.display="block";
+  const steps=["Problem alanı sınıflandırılıyor","Çözüm uzayı haritalanıyor","Trade-off'lar değerlendiriliyor","Bağlam analiz ediliyor","Optimal yol seçiliyor","Yanıt yapılandırılıyor"];
+  el("cot-steps").innerHTML="";
+  for(let i=0;i<steps.length;i++){
+    await new Promise(r=>setTimeout(r,280));
+    const d=document.createElement("div");d.className="cot-step";
+    d.innerHTML=`<span class="cot-n">[${i+1}]</span><span>${steps[i]}</span>`;
+    el("cot-steps").appendChild(d);
+  }
+  el("reason-lbl").style.display="flex";
+  const sys=`Sen NEXUS AI Derin Muhakeme Motorusun. Türkçe yanıt ver.
+**Problemin Özeti:**
+**3 Farklı Yaklaşım:** (her birinin artı/eksileri)
+**Öneri & Gerekçe:**
+**Uygulama Adımları:** (3-5 madde)`;
+  try{
+    await streamOut("reason-out","reason-lbl",[{role:"user",content:input}],sys,1200);
+    el("reason-stat").textContent="✓ Tamamlandı";
+  }catch(e){el("reason-stat").textContent="Hata";}
+  cotEl.style.display="none";
+  btn.disabled=false;btn.textContent="🌳 Derin Analiz Başlat";
+}
+
+// ── CODE ──
+const LANG_FN={javascript:"main.js",python:"main.py",typescript:"main.ts",rust:"main.rs"};
+function changeLang(){el("code-fn").textContent=LANG_FN[el("code-lang").value]||"main.js";}
+
+let codeHasBug=false;
+function injectBug(){
+  codeHasBug=true;
+  const ta=el("code-editor");
+  ta.value=ta.value.replace("memo[n] = fibonacci","memo[n] = fibonnaci // BUG: typo");
+  const c=el("code-con");c.innerHTML="";
+  const d=document.createElement("span");d.className="cc-err";d.textContent="⚠ Bug eklendi: typo var. AI Düzelt'e bas.";
+  c.appendChild(d);
+}
+
+function runCode(){
+  const code=el("code-editor").value;
+  const lang=el("code-lang").value;
+  const con=el("code-con");
+  con.innerHTML="";
+  const add=(m,cls)=>{const d=document.createElement("span");d.className=cls;d.textContent=m+"\n";con.appendChild(d);con.scrollTop=9999;};
+  if(lang!=="javascript"){add("▶ "+lang+" kodu AI analize gönderiliyor…","cc-info");aiAnalyze();return;}
+  add("▶ Çalıştırılıyor…","cc-info");
+  const ol=console.log,oe=console.error;
+  const logs=[];
+  console.log=(...a)=>{logs.push({t:"ok",m:a.join(" ")});ol(...a);};
+  console.error=(...a)=>{logs.push({t:"err",m:a.join(" ")});oe(...a);};
+  try{
+    new Function(code)();
+    setTimeout(()=>{
+      logs.forEach(l=>add(l.m,"cc-"+(l.t==="ok"?"ok":"err")));
+      if(!logs.length)add("✓ Tamamlandı","cc-ok");
+    },200);
+  }catch(e){
+    setTimeout(()=>{
+      logs.forEach(l=>add(l.m,"cc-"+l.t));
+      add("✗ "+e.message,"cc-err");
+      add("💡 AI Düzelt'e bas","cc-warn");
+    },200);
+  }
+  console.log=ol;console.error=oe;
+}
+
+async function aiAnalyze(){
+  const btn=el("code-analyze-btn");
+  if(btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳";
+  el("code-stat").textContent="Analiz…";
+  const lang=el("code-lang").value;
+  const code=el("code-editor").value;
+  const sys=`Kodu analiz et. Türkçe yanıt ver.\n**Özet:**\n**Sorunlar:**\n**İyileştirmeler:**\n**Karmaşıklık:**`;
+  try{await streamOut("code-out","code-lbl",[{role:"user",content:`Bu ${lang} kodunu analiz et:\n\`\`\`${lang}\n${code}\n\`\`\``}],sys,800);el("code-stat").textContent="✓";}
+  catch(e){el("code-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="🤖 AI Analiz";
+}
+
+async function aiFix(){
+  const btn=el("code-fix-btn");
+  if(btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳";
+  el("code-stat").textContent="Düzeltiliyor…";
+  const lang=el("code-lang").value;
+  const code=el("code-editor").value;
+  const sys=`Koddaki hataları bul ve düzelt. Türkçe açıkla.\n**Sorunlar:**\n**Düzeltilmiş Kod:**\n\`\`\`${lang}\n(kod)\n\`\`\`\n**Açıklama:**`;
+  try{
+    const resp=await streamOut("code-out","code-lbl",[{role:"user",content:`Bu ${lang} kodundaki hataları bul ve düzelt:\n\`\`\`${lang}\n${code}\n\`\`\``}],sys,1000);
+    const m=resp.match(/```[a-z]*\n([\s\S]+?)```/);
+    if(m){el("code-editor").value=m[1].trim();codeHasBug=false;}
+    el("code-stat").textContent="✓ Düzeltildi";
+  }catch(e){el("code-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="✨ AI Düzelt";
+}
+
+async function aiOptimize(){
+  const btn=el("code-opt-btn");
+  if(btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳";
+  const lang=el("code-lang").value;
+  const code=el("code-editor").value;
+  const sys=`Kodu optimize et. Türkçe açıkla.\n**Mevcut Durum:**\n**Optimize Kod:**\n\`\`\`${lang}\n(kod)\n\`\`\`\n**İyileştirme:**`;
+  try{await streamOut("code-out","code-lbl",[{role:"user",content:`Bu ${lang} kodunu optimize et:\n\`\`\`${lang}\n${code}\n\`\`\``}],sys,900);}
+  catch(e){}
+  btn.disabled=false;btn.textContent="⚡ Optimize";
+}
+
+// ── POST-PROGRAMMING ──
+async function runPP(){
+  const btn=el("pp-btn");
+  const intent=el("pp-inp").value.trim();
+  if(!intent||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Derleniyor…";
+  el("pp-stat").textContent="Derleniyor…";
+  const lang=el("pp-lang").value;
+  const sys=`Sen Post-Programming derleyicisisin. Niyet → production-ready ${lang} kodu. Türkçe açıkla.\n**Niyet Analizi:**\n\`\`\`${lang}\n(tam çalışır kod)\n\`\`\`\n**Mimari Kararlar:**\n**Makine Seviyesi:** (2 cümle)\n**Performans:**`;
+  try{await streamOut("pp-out","pp-lbl",[{role:"user",content:`Niyeti ${lang} koduna derle: "${intent}"`}],sys,1400);el("pp-stat").textContent="✓";}
+  catch(e){el("pp-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="∞ Derle";
+}
+
+// ── INSTANT ABSTRACTION ──
+let abstractMode="arch";
+function showAbstractTab(mode, btn){
+  abstractMode=mode;
+  document.querySelectorAll("#abstract-tabs .sub-tab").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+  const out=el("abstract-out");
+  out.textContent=mode==="arch"?ST.abstractArchText:ST.abstractCodeText;
+  if(!out.textContent){out.className="ai-box empty";out.textContent="Üretildiğinde burada görünecek.";}
+  else out.className="ai-box";
+}
+
+async function runAbstract(){
+  const btn=el("abstract-btn");
+  const intent=el("abstract-inp").value.trim();
+  if(!intent||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Üretiliyor…";
+  el("abstract-stat").textContent="Üretiliyor…";
+  el("abstract-lbl").style.display="flex";
+  el("abstract-tabs").style.display="none";
+  showAI("abstract-out","abstract-lbl","",true);
+  const archSys=`Sen Anlık Soyutlama Motorusun. Tek cümleden enterprise sistem mimarisi üret. Türkçe.\n## Sistem Mimarisi\n### Katmanlar\n### Teknoloji Seçimleri & Gerekçe\n### Veri Akışı\n### Güvenlik\n### Ölçeklenme Stratejisi`;
+  const codeSys=`Sen kıdemli yazılım mimarısın. Tek niyet cümlesinden production-ready kod yaz. Türkçe yorum ekle.`;
+  const metricsSys=`SADECE bu JSON formatında yanıt ver, başka hiçbir şey yazma:\n{"rps":50000,"latency_p99":"45ms","availability":"99.99%","monthly_cost":"$2400","nodes":12,"db_shards":8,"cache_hit":"94%","error_rate":"0.001%"}`;
+  try{
+    const [archR, codeR, metR] = await Promise.all([
+      callClaude([{role:"user",content:`Bu tek cümleli niyetten tam sistem mimarisi üret: "${intent}"`}],archSys,1400),
+      callClaude([{role:"user",content:`Bu sistemi production-ready kodla implement et: "${intent}"`}],codeSys,1400),
+      callClaude([{role:"user",content:`Bu sistem için performans metrikleri: "${intent}"`}],metricsSys,200),
+    ]);
+    ST.abstractArchText=archR;
+    ST.abstractCodeText=codeR;
+    // Metrics
+    try{
+      const m=JSON.parse(metR.replace(/```json|```/g,"").trim());
+      const mw=el("abstract-metrics");
+      mw.style.display="grid";
+      mw.innerHTML=[["⚡ RPS",m.rps],["⏱ P99",m.latency_p99],["✅ Uptime",m.availability],["💰 Maliyet",m.monthly_cost],["🖥 Node",m.nodes],["🗄 Shard",m.db_shards],["⚡ Cache",m.cache_hit],["🐛 Hata",m.error_rate]].map(([l,v])=>`<div class="sbox" style="border-color:rgba(123,47,255,.1)"><div class="sv" style="color:var(--c3);font-size:14px">${v}</div><div class="sl">${l}</div></div>`).join("");
+    }catch(_){}
+    el("abstract-tabs").style.display="flex";
+    showAI("abstract-out","abstract-lbl",archR,false);
+    abstractMode="arch";
+    document.querySelectorAll("#abstract-tabs .sub-tab").forEach((b,i)=>b.classList.toggle("active",i===0));
+    el("abstract-stat").textContent="✓ Tamamlandı";
+  }catch(e){showAI("abstract-out","abstract-lbl","⚠ "+e.message,false);el("abstract-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="🧩 Mimari + Kod + Metrikler Üret";
+}
+
+// ── DECLARATIVE ──
+const DECL_TEMPLATES = {
+  auth:`sistem: kullanıcı kimlik doğrulama\nkısıtlar:\n  - JWT + refresh token\n  - brute-force koruması (5 deneme)\n  - 2FA desteği\n  - GDPR uyumlu\nbeklenen çıktı:\n  - login/logout/refresh endpoint\n  - oturum yönetimi`,
+  rate:`sistem: API rate limiter\nkısıtlar:\n  - dakikada 1000 istek / kullanıcı\n  - sliding window algoritması\n  - Redis distributed\n  - bypass engellemesi\nbeklenen çıktı:\n  - middleware fonksiyonu\n  - limit aşım bildirimi`,
+  cache:`sistem: önbellekleme katmanı\nkısıtlar:\n  - TTL bazlı invalidation\n  - LRU eviction\n  - 99% cache hit hedefi\n  - async yazma\nbeklendi çıktı:\n  - get/set/invalidate API\n  - hit/miss metrikleri`,
+};
+function setDeclTemplate(k){el("decl-inp").value=DECL_TEMPLATES[k]||"";}
+
+let declMode="code";
+function showDeclTab(mode, btn){
+  declMode=mode;
+  document.querySelectorAll("#decl-tabs .sub-tab").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+  const out=el("decl-out");
+  const text=mode==="code"?ST.declCodeText:ST.declASTText;
+  if(!text){out.className="ai-box empty";out.textContent="Üretildiğinde burada görünecek.";}
+  else{out.className="ai-box";out.textContent=text;}
+}
+
+async function runDeclarative(){
+  const btn=el("decl-btn");
+  const constraints=el("decl-inp").value.trim();
+  if(!constraints||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Derleniyor…";
+  el("decl-stat").textContent="AST hesaplanıyor…";
+  el("decl-tabs").style.display="none";
+  const lang=el("decl-lang").value;
+  const codeSys=`Sen Declarative Geliştirme Derleyicisisin. Kural → production-ready ${lang} kodu. Türkçe yorum.\n\`\`\`${lang}\n(tam, çalışır kod — placeholder yok)\n\`\`\`\n**Performans Notu:**\n**Güvenlik Analizi:**`;
+  const astSys=`Sen AST Analiz Motorusun. Türkçe.\n**AST Özet:** (ana node'lar)\n**Kritik Dönüşümler:** (dead code elim, inlining)\n**Makine Kodu Opt:** (SIMD, cache locality)\n**Derleme Pipeline:** (Lexer→Parser→AST→IR→Opt→Makine kodu)`;
+  try{
+    const [cR,aR]=await Promise.all([
+      callClaude([{role:"user",content:`Bu kısıtlardan ${lang} kodu üret:\n\n${constraints}`}],codeSys,1500),
+      callClaude([{role:"user",content:`Bu kısıtlar için AST ve derleme analizi:\n${constraints}`}],astSys,900),
+    ]);
+    ST.declCodeText=cR;ST.declASTText=aR;
+    el("decl-tabs").style.display="flex";
+    showAI("decl-out","decl-lbl",cR,false);
+    el("decl-lbl").style.display="flex";
+    declMode="code";
+    document.querySelectorAll("#decl-tabs .sub-tab").forEach((b,i)=>b.classList.toggle("active",i===0));
+    el("decl-stat").textContent="✓";
+  }catch(e){showAI("decl-out","decl-lbl","⚠ "+e.message,false);el("decl-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="📐 Derle";
+}
+
+// ── AUTO-SCALE ──
+const AUTOSCALE_TMPL={
+  saas:`kullanıcılar: 1M aktif\nveri: 100GB/gün yazma\nservisler:\n  - workspace yönetimi\n  - dosya depolama\n  - gerçek zamanlı işbirliği\n  - billing\ntrafik: mesai saatlerinde 10x spike\nhedef: p99 < 50ms`,
+  fintech:`kullanıcılar: 500K aktif\nveri: 1M işlem/gün\nservisler:\n  - hesap yönetimi\n  - transfer\n  - fraud detection\n  - raporlama\ntrafik: ay sonu 20x spike\nhedef: p99 < 20ms, zero data loss`,
+};
+function setAutoscaleTemplate(k){el("autoscale-inp").value=AUTOSCALE_TMPL[k]||"";}
+
+async function runAutoscale(){
+  const btn=el("autoscale-btn");
+  const diagram=el("autoscale-inp").value.trim();
+  if(!diagram||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Hesaplanıyor…";
+  el("autoscale-stat").textContent="Analiz…";
+  const metSys=`SADECE bu JSON formatında yanıt ver:\n{"bottlenecks":["..","..",".."],"protocols":{"servis1":"gRPC","servis2":"WebSocket","servis3":"Kafka"},"scaling_type":"horizontal","estimated_nodes":20,"sharding_strategy":"Consistent hashing"}`;
+  const fullSys=`Sen Auto-Scale Mimari Uzmanısın. Türkçe.\n## Bottleneck Analizi\n## Database Sharding Stratejisi\n## Protokol Seçimleri (gRPC/REST/WS/Kafka — neden)\n## Auto-Scaling Politikaları\n## Cache Katmanları\n## Global Dağıtım\n## Kapasite Planlaması\n## IaC Özeti (K8s/Terraform snippet)`;
+  try{
+    const [fR,mR]=await Promise.all([
+      callClaude([{role:"user",content:`Bu diyagram için auto-scale mimarisi:\n\n${diagram}`}],fullSys,1500),
+      callClaude([{role:"user",content:`Bottleneck ve protokol analizi:\n${diagram}`}],metSys,400),
+    ]);
+    try{
+      const m=JSON.parse(mR.replace(/```json|```/g,"").trim());
+      const aw=el("autoscale-analysis");
+      aw.style.display="flex";
+      aw.innerHTML=`<div class="g2">
+        <div class="card"><div class="card-h" style="color:var(--c2)">🔴 BOTTLENECK'LER</div><div class="card-b">${(m.bottlenecks||[]).map(b=>`<div style="font-size:10px;color:var(--t);padding:2px 0;border-bottom:1px solid rgba(255,45,85,.06);display:flex;gap:5px"><span style="color:var(--c2)">•</span>${b}</div>`).join("")}</div></div>
+        <div class="card"><div class="card-h" style="color:var(--c6)">📡 PROTOKOLLER</div><div class="card-b">${Object.entries(m.protocols||{}).map(([k,v])=>`<div style="font-size:10px;color:var(--t);padding:2px 0;display:flex;justify-content:space-between"><span style="color:var(--t2)">${k}</span><span style="color:var(--c6);font-family:var(--mono)">${v}</span></div>`).join("")}</div></div>
+      </div>`;
+    }catch(_){}
+    showAI("autoscale-out","autoscale-lbl",fR,false);
+    el("autoscale-lbl").style.display="flex";
+    el("autoscale-stat").textContent="✓";
+  }catch(e){showAI("autoscale-out","autoscale-lbl","⚠ "+e.message,false);el("autoscale-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="⚖ Mimari Üret";
+}
+
+// ── GLOBAL DEPLOY ──
+async function runDeploy(){
+  const btn=el("deploy-btn");
+  const logic=el("deploy-inp").value.trim();
+  if(!logic||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Deploy…";
+  el("deploy-stat").textContent="Pipeline çalışıyor…";
+  if(ST.deployInterval){clearInterval(ST.deployInterval);ST.deployInterval=null;}
+  // Build step UI
+  const sw=el("deploy-steps-wrap");
+  sw.style.display="flex";sw.innerHTML="";
+  DEPLOY_STEPS.forEach((s,i)=>{
+    const d=document.createElement("div");d.className="ds pending";d.id="ds-"+s.id;
+    d.innerHTML=`<div class="ds-num pending" id="dn-${s.id}">${i+1}</div><div style="flex:1"><div style="font-family:var(--mono);font-size:10px;color:var(--t3)">${s.label}</div><div style="font-size:9px;color:var(--t3)">${s.desc}</div></div>`;
+    sw.appendChild(d);
+  });
+  // Animate steps
+  for(let i=0;i<DEPLOY_STEPS.length;i++){
+    await new Promise(r=>setTimeout(r,550+Math.random()*350));
+    const s=DEPLOY_STEPS[i];
+    if(i>0){
+      const p=DEPLOY_STEPS[i-1];
+      const pd=el("ds-"+p.id),pn=el("dn-"+p.id);
+      if(pd){pd.className="ds done";}if(pn){pn.className="ds-num done";pn.textContent="✓";}
+    }
+    const cd=el("ds-"+s.id),cn=el("dn-"+s.id);
+    if(cd){cd.className="ds active";}
+    if(cn){cn.className="ds-num active";cn.innerHTML=`<div style="width:8px;height:8px;border:1.5px solid #000;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite"></div>`;}
+  }
+  // Final done
+  const last=DEPLOY_STEPS[DEPLOY_STEPS.length-1];
+  const ld=el("ds-"+last.id),ln=el("dn-"+last.id);
+  if(ld){ld.className="ds done";}if(ln){ln.className="ds-num done";ln.textContent="✓";}
+  // Start live metrics
+  const lmw=el("live-metrics-wrap");
+  lmw.style.display="flex";
+  const regions={tr:{name:"TR Türkiye",rps:1240,cpu:34,ram:67,lat:18},de:{name:"DE Almanya",rps:890,cpu:28,ram:52,lat:22},us:{name:"US ABD",rps:2100,cpu:41,ram:71,lat:31}};
+  function buildMetrics(){
+    lmw.innerHTML=`<div style="font-family:var(--mono);font-size:9px;color:var(--c2);display:flex;align-items:center;gap:6px"><div style="width:6px;height:6px;border-radius:50%;background:var(--c2);animation:pulse 1s ease infinite"></div>CANLI TRAFİK — AI Otomatik Ölçekleniyor</div>`;
+    Object.entries(regions).forEach(([key,r])=>{
+      const d=document.createElement("div");d.className="lm-region";
+      const cpuColor=r.cpu>80?"var(--c2)":r.cpu>60?"var(--c4)":"var(--c7)";
+      const ramColor=r.ram>85?"var(--c2)":r.ram>65?"var(--c4)":"var(--c7)";
+      d.innerHTML=`<div style="font-family:var(--mono);font-size:10px;color:var(--c7)">${r.name}</div>
+        <div class="lm-grid">
+          <div class="lm-item"><div class="lm-val" style="color:var(--c5)">${r.rps.toLocaleString()}</div><div class="lm-lbl">RPS</div></div>
+          <div class="lm-item"><div class="lm-val" style="color:${cpuColor}">${Math.round(r.cpu)}%</div><div class="lm-lbl">CPU</div></div>
+          <div class="lm-item"><div class="lm-val" style="color:${ramColor}">${Math.round(r.ram)}%</div><div class="lm-lbl">RAM</div></div>
+          <div class="lm-item"><div class="lm-val" style="color:var(--c3)">${r.lat}ms</div><div class="lm-lbl">GECİKME</div></div>
+        </div>`;
+      lmw.appendChild(d);
+    });
+    lmw.innerHTML+=`<div style="font-family:var(--mono);font-size:9px;color:var(--t3);text-align:center;padding:4px 0">⚡ AI milisaniyeler içinde allocations ayarladı — yazılımcı müdahale etmedi</div>`;
+  }
+  buildMetrics();
+  ST.deployInterval=setInterval(()=>{
+    Object.values(regions).forEach(r=>{
+      r.rps=Math.round(r.rps*(1+(Math.random()-.5)*.12));
+      r.cpu=Math.max(10,Math.min(95,r.cpu+(Math.random()-.5)*6));
+      r.ram=Math.max(20,Math.min(95,r.ram+(Math.random()-.5)*4));
+    });
+    buildMetrics();
+  },1500);
+  // AI report
+  const sys=`Sen Global Deploy AI Sistemisin. Türkçe.\n## Deploy Özeti\n### Altyapı Kararları (AI\'nın otomatik aldığı)\n### Dinamik Kaynak Yönetimi\n### Bölge Dağılımı (KVKK için TR yerelleştirme)\n### Canary Deploy Stratejisi\n### Maliyet Optimizasyonu\n### Altyapı Görünmezlik Özeti`;
+  try{await streamOut("deploy-out","deploy-lbl",[{role:"user",content:`Bu iş mantığını global deploy et ve rapor:\n\n${logic}`}],sys,1300);el("deploy-stat").textContent="✓ Canlıda";}
+  catch(e){el("deploy-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="🚀 Sıfır Downtime Deploy";
+}
+
+// ── SELF-HEAL ──
+function buildGrid(){
+  const c=el("grid-nodes");c.innerHTML="";
+  GRID_NODES.forEach(n=>{
+    const d=document.createElement("div");d.className="gn "+n.status;d.id="gn-"+n.id;
+    const col=n.status==="healthy"?"var(--c7)":n.status==="attacked"?"var(--c2)":"var(--c4)";
+    d.innerHTML=`<div style="font-size:16px">${n.icon}</div>
+      <div style="flex:1">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--t)">${n.name}</div>
+        <div style="font-size:9px;color:var(--t2)">${n.region} · ${n.status==="healthy"?"Sağlıklı":n.status==="attacked"?"⚔ Saldırı":"🔄 İyileşiyor"}</div>
+        <div class="gn-hbar"><div class="gn-hfill gf-${n.status==="healthy"?"ok":n.status==="attacked"?"att":"heal"}" style="width:${n.health}%"></div></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:${col}">${n.latency}ms</div>`;
+    c.appendChild(d);
+  });
+}
+
+async function simAttack(){
+  const btn=el("attack-btn");
+  if(btn.disabled)return;
+  btn.disabled=true;
+  const tgt=GRID_NODES[ri(0,GRID_NODES.length)];
+  tgt.status="attacked";tgt.health=ri(15,55);
+  buildGrid();ST.healAttacks++;el("heal-attacks").textContent=ST.healAttacks;
+  el("heal-stat").textContent="⚔ "+tgt.name+" saldırı altında!";
+  el("heal-lbl").style.display="flex";
+  const sys=`Sen Self-Healing Grid AI\'sın. Türkçe.\n**Saldırı Analizi:**\n**Acil Yanıt:**\n**Live-Patch Detayı:**\n**Kurtarma Süreci:**\n**Gelecek Önleme:**`;
+  try{await streamOut("heal-out","heal-lbl",[{role:"user",content:`${tgt.name} (${tgt.region}) siber saldırı tespit edildi. Sağlık: ${tgt.health}%. Self-healing başlat.`}],sys,900);}
+  catch(e){}
+  setTimeout(()=>{tgt.status="healing";tgt.health=Math.min(100,tgt.health+40);buildGrid();
+    setTimeout(()=>{tgt.status="healthy";tgt.health=100;buildGrid();ST.healPatches++;el("heal-patches").textContent=ST.healPatches;el("heal-stat").textContent="✓ Sıfır kesinti ile iyileşti";btn.disabled=false;},2000);
+  },2500);
+}
+
+async function simHW(){
+  const btn=el("hw-btn");
+  if(btn.disabled)return;
+  btn.disabled=true;
+  const tgt=GRID_NODES[ri(0,GRID_NODES.length)];
+  tgt.status="attacked";tgt.health=0;buildGrid();
+  el("heal-lbl").style.display="flex";
+  const sys=`Sen Self-Healing Grid AI\'sın. Donanım arızası. Türkçe.\n**Arıza Analizi:**\n**Trafik Yönlendirme:**\n**Yedek Aktivasyonu:**\n**Veri Bütünlüğü:**\n**Kurtarma Süreci:**`;
+  try{await streamOut("heal-out","heal-lbl",[{role:"user",content:`${tgt.name} kritik donanım arızası. Kurtarma protokolünü başlat.`}],sys,800);}
+  catch(e){}
+  setTimeout(()=>{tgt.status="healing";tgt.health=50;buildGrid();
+    setTimeout(()=>{tgt.status="healthy";tgt.health=100;buildGrid();ST.healPatches++;el("heal-patches").textContent=ST.healPatches;el("heal-stat").textContent="✓ Donanım arızası giderildi";btn.disabled=false;},2000);
+  },1000);
+}
+
+function healAll(){GRID_NODES.forEach(n=>{n.status="healthy";n.health=100;});buildGrid();el("heal-stat").textContent="✓ Tüm düğümler sağlıklı";}
+
+// ── FPGA ──
+async function runFPGA(){
+  const btn=el("fpga-btn");
+  if(btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Analiz…";
+  el("fpga-stat").textContent="Transistör analizi…";
+  const task=el("fpga-task").value;
+  const desc=el("fpga-desc").value;
+  const names={neural_network:"Nöral Ağ İnferens",cryptography:"Kriptografi Hızlandırıcı",physics_sim:"Fizik Simülasyonu",image_proc:"Görüntü İşleme",compression:"Veri Sıkıştırma"};
+  const sys=`Sen FPGA donanım mimarisi uzmanısın. Türkçe.\n**Görev Analizi:**\n**FPGA Yapılandırması:** (mantık kapıları, DSP, bellek)\n**Transistör Seviyesi Opt:** (kritik yol, pipeline, paralellik)\n**Beklenen Kazanım:** (CPU'ya göre hız, güç verimliliği)\n**RTL İpuçları:**`;
+  try{await streamOut("fpga-out","fpga-lbl",[{role:"user",content:`${names[task]||task} için FPGA optimizasyonu.${desc?"\nBağlam: "+desc:""}`}],sys,1000);el("fpga-stat").textContent="✓";}
+  catch(e){el("fpga-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="⚡ Transistör Analizi Yap";
+}
+
+// ── SCIENCE LAB ──
+async function runLab(){
+  const btn=el("lab-btn");
+  if(btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Deney devam ediyor…";
+  el("lab-stat").textContent="İnsansız döngü aktif…";
+  const type=el("lab-type").value;
+  const custom=el("lab-custom").value;
+  // Steps
+  const sw=el("lab-steps-wrap");sw.innerHTML="";
+  LAB_STEPS.forEach((s,i)=>{
+    const d=document.createElement("div");d.className="ls idle";d.id="ls-"+i;
+    d.innerHTML=`<div class="ls-num idle" id="lsn-${i}">${i+1}</div><div><div style="font-family:var(--mono);font-size:10px;color:var(--t3)">${s}</div><div style="font-size:9px;color:var(--t3)" id="lsd-${i}">Bekleniyor…</div></div>`;
+    sw.appendChild(d);
+  });
+  for(let i=0;i<LAB_STEPS.length;i++){
+    await new Promise(r=>setTimeout(r,650));
+    if(i>0){el("ls-"+(i-1))?.classList.replace("active","done");el("lsn-"+(i-1)).className="ls-num done";el("lsn-"+(i-1)).textContent="✓";}
+    el("ls-"+i)?.classList.replace("idle","active");el("lsn-"+i).className="ls-num active";el("lsd-"+i).textContent="İşleniyor…";
+  }
+  el("ls-"+(LAB_STEPS.length-1))?.classList.replace("active","done");el("lsn-"+(LAB_STEPS.length-1)).className="ls-num done";el("lsn-"+(LAB_STEPS.length-1)).textContent="✓";
+  const names={battery:"Yeni Nesil Batarya",superconductor:"Oda Sıcaklığı Süperiletken",catalyst:"Yeşil Hidrojen Katalizörü",drug:"İlaç Molekülü Tasarımı",material:"Akıllı Malzeme"};
+  const sys=`Sen insansız bilim laboratuvarı AI yöneticisisin. Türkçe bilimsel rapor.\n**Araştırma Hedefi:**\n**AI Hipotezi:**\n**Deneysel Protokol:**\n**Ölçüm Sonuçları:**\n**Keşfedilen Formül/Yapı:**\n**Literatür Karşılaştırması:**\n**Nature/Science Abstract Taslağı:**`;
+  try{await streamOut("lab-out","lab-lbl",[{role:"user",content:`${names[type]||type} için tamamlanmış insansız bilim döngüsü raporu.${custom?"\nKısıtlamalar: "+custom:""}`}],sys,1200);el("lab-stat").textContent="✓ Keşif tamamlandı";}
+  catch(e){el("lab-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="🔬 İnsansız Bilim Döngüsü";
+}
+
+// ── AR INTENT ──
+async function runAR(){
+  const btn=el("ar-btn");
+  const ctx=el("ar-inp").value.trim();
+  if(!ctx||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Analiz…";
+  el("ar-stat").textContent="Niyet algılanıyor…";
+  const sys=`Sen AR niyet algılama AI\'sın. Ekransız arayüz. Türkçe.\n**Bağlam Analizi:**\n**Tespit Edilen Niyetler (öncelik sırası):**\n1. [Niyet] — Güven: X% — AR Aksiyonu: [ne yapılır]\n2. [Niyet] — Güven: X% — AR Aksiyonu: [ne yapılır]\n3. [Niyet] — Güven: X% — AR Aksiyonu: [ne yapılır]\n**AR Görsel Katmanı:**\n**Sesli Yanıt:**\n**Otonom Aksiyonlar:**`;
+  try{
+    const resp=await streamOut("ar-out","ar-lbl",[{role:"user",content:`Bu bağlamdan niyet tahmin et: "${ctx}"`}],sys,900);
+    // Simple intent cards
+    const w=el("ar-intents-wrap");w.innerHTML="";
+    ["Birincil niyet tespit edildi","İkincil niyet algılandı","Üçüncül bağlam çıkarımı"].forEach((t,i)=>{
+      const d=document.createElement("div");
+      d.style.cssText="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg2);border:1px solid rgba(0,184,255,.18);border-radius:5px";
+      d.innerHTML=`<div style="font-size:16px">${["💡","🎯","🔮"][i]}</div><div style="flex:1"><div style="font-family:var(--mono);font-size:9px;color:var(--c5)">${t}</div><div style="font-size:10px;color:var(--t2)">AR katmanında yansıtılıyor</div></div><div style="font-family:var(--mono);font-size:11px;color:var(--c7)">${95-i*7}%</div>`;
+      w.appendChild(d);
+    });
+    el("ar-stat").textContent="✓ Niyet algılandı";
+  }catch(e){el("ar-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="👁 Niyeti Tahmin Et";
+}
+
+// ── SWARM ──
+function buildSwarm(){
+  const c=el("swarm-devices");c.innerHTML="";
+  SWARM_DEVS.forEach(d=>{
+    const el2=document.createElement("div");el2.className="sw-dev active";
+    el2.innerHTML=`<div style="font-size:16px">${d.icon}</div>
+      <div style="flex:1">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--t)">${d.name}</div>
+        <div style="font-size:9px;color:var(--t2)">${d.type} · ${ST.swarmOffline?"Yerel mesh":"Aktif"} · AES-256</div>
+        <div class="sw-bar"><div class="sw-fill" style="width:${d.load}%"></div></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--c5)">${d.load}%</div>`;
+    c.appendChild(el2);
+  });
+}
+
+function toggleOffline(){
+  ST.swarmOffline=!ST.swarmOffline;
+  el("swarm-mode").textContent=ST.swarmOffline?"OFFLINE":"AKTİF";
+  el("swarm-mode").style.color=ST.swarmOffline?"var(--c2)":"var(--c5)";
+  el("swarm-stat").textContent=ST.swarmOffline?"⊗ Bulut kesildi — yerel sürü":"● Bulut bağlı";
+  buildSwarm();
+}
+
+async function runSwarm(){
+  const btn=el("swarm-btn");
+  const task=el("swarm-inp").value.trim();
+  if(!task||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Dağıtılıyor…";
+  ST.swarmTaskCount++;el("swarm-tasks").textContent=ST.swarmTaskCount;
+  el("swarm-stat").textContent="Görev dağıtılıyor…";
+  const sys=`Sen Edge Swarm Network AI koordinatörüsün. Türkçe.\n**Görev Ayrıştırma:**\n**Cihaz Dağılımı:** (her havuz ne yapıyor)\n**Hesaplama Stratejisi:**\n**Şifreleme & Gizlilik:**\n**${ST.swarmOffline?"Çevrimdışı Mod":"Çevrimiçi Mod"} Avantajları:**\n**Beklenen Sonuç:**`;
+  try{await streamOut("swarm-out","swarm-lbl",[{role:"user",content:`Bu görevi ${ST.swarmOffline?"yerel mesh ağda":"4.2M cihaz swarm'ında"} dağıt: "${task}"`}],sys,900);el("swarm-stat").textContent="✓ Dağıtıldı";}
+  catch(e){el("swarm-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="→ Görevi Dağıt";
+}
+
+// ── RESEARCH ──
+async function runResearch(){
+  const btn=el("research-btn");
+  const q=el("research-inp").value.trim();
+  if(!q||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Araştırılıyor…";
+  el("research-stat").textContent="Analiz…";
+  const d=el("research-depth").value;
+  const di={overview:"500-600 kelime, genel bakış",deep:"800-1000 kelime, akademik, kanıtlı",technical:"teknik detay, kod örnekleri",comparative:"karşılaştırmalı, tablo formatı"};
+  const sys=`Sen derin araştırma AI\'sın. ${di[d]||""}. Türkçe.\n**Araştırma Özeti:**\n**Ana Bulgular:**\n**Detaylı Analiz:**\n**Farklı Perspektifler:**\n**Veri & Kanıtlar:**\n**Sonuç & Öngörü:**`;
+  try{await streamOut("research-out","research-lbl",[{role:"user",content:`Araştır ve kapsamlı rapor: "${q}"`}],sys,1400);el("research-stat").textContent="✓";}
+  catch(e){el("research-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="🔎 Araştır";
+}
+
+// ── OS AGENT ──
+function osQuick(cmd){el("os-inp").value=cmd;runOS();}
+
+async function runOS(){
+  const btn=el("os-btn");
+  const cmd=el("os-inp").value.trim();
+  if(!cmd||btn.disabled)return;
+  el("os-inp").value="";btn.disabled=true;btn.textContent="⏳";
+  const body=el("term-body");
+  // Remove cursor
+  const cursors=body.querySelectorAll(".csr");cursors.forEach(c=>c.remove());
+  // Add command line
+  const cl=document.createElement("div");cl.innerHTML=`<span class="t-prompt">nexus@os:~$ </span><span class="t-cmd">${esc(cmd)}</span>`;body.appendChild(cl);
+  const pl=document.createElement("div");pl.innerHTML=`<span class="t-warn">▶ AI işliyor…</span>`;body.appendChild(pl);body.scrollTop=9999;
+  el("os-stat").textContent=cmd.slice(0,25)+"…";
+  el("os-lbl").style.display="flex";
+  const sys=`Sen AI destekli terminal asistanısın. Türkçe açıkla.\nYANIT FORMATI (TAM OLARAK):\nTERMINAL_OUTPUT:\n(gerçekçi terminal çıktısı)\nEND_TERMINAL\nAI_EXPLANATION:\n(Türkçe açıklama ve öneriler)\nEND_AI`;
+  try{
+    const resp=await callClaude([{role:"user",content:`Terminal komutu/isteği: "${cmd}"\nSistem: Android/Termux, Node.js PWA geliştirme.`}],sys,700);
+    pl.remove();
+    const tm=resp.match(/TERMINAL_OUTPUT:\n([\s\S]*?)END_TERMINAL/);
+    const am=resp.match(/AI_EXPLANATION:\n([\s\S]*?)END_AI/);
+    if(tm){
+      tm[1].trim().split("\n").forEach(line=>{
+        const d=document.createElement("div");d.innerHTML=`<span class="t-out">${esc(line)}</span>`;body.appendChild(d);
+      });
+    }
+    const pr=document.createElement("div");pr.innerHTML=`<span class="t-prompt">nexus@os:~$ </span><span class="csr"></span>`;body.appendChild(pr);body.scrollTop=9999;
+    if(am){showAI("os-out","os-lbl",am[1].trim(),false);}
+    el("os-stat").textContent="✓";
+  }catch(e){
+    pl.remove();
+    const er=document.createElement("div");er.innerHTML=`<span class="t-err">⚠ ${esc(e.message)}</span>`;body.appendChild(er);
+    const pr=document.createElement("div");pr.innerHTML=`<span class="t-prompt">nexus@os:~$ </span><span class="csr"></span>`;body.appendChild(pr);body.scrollTop=9999;
+    el("os-stat").textContent="Hata";
+  }
+  btn.disabled=false;btn.textContent="→";
+}
+
+// ── VISION ──
+function handleImg(input){
+  const file=input.files?.[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const b64=ev.target.result.split(",")[1];
+    ST.imgData={base64:b64,mediaType:file.type};
+    const preview=el("img-preview");
+    preview.src=ev.target.result;preview.style.display="block";
+    el("dropzone-text").style.display="none";
+    el("vision-btn").disabled=false;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function runVision(){
+  const btn=el("vision-btn");
+  if(!ST.imgData||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Analiz…";
+  el("vision-stat").textContent="Vision AI çalışıyor…";
+  el("vision-lbl").style.display="flex";
+  showAI("vision-out","vision-lbl","",true);
+  const q=el("vision-q").value.trim()||"Bu görseli analiz et.";
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:MODEL,max_tokens:1000,
+        system:"Sen görsel analiz uzmanısın. Türkçe, detaylı analiz yap.",
+        messages:[{role:"user",content:[
+          {type:"image",source:{type:"base64",media_type:ST.imgData.mediaType,data:ST.imgData.base64}},
+          {type:"text",text:q}
+        ]}]
+      })
+    });
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`HTTP ${res.status}`);}
+    const d=await res.json();
+    showAI("vision-out","vision-lbl",d.content?.[0]?.text||"",false);
+    el("vision-stat").textContent="✓ Analiz tamamlandı";
+  }catch(e){showAI("vision-out","vision-lbl","⚠ "+e.message,false);el("vision-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="🖼 Görseli Analiz Et";
+}
+
+// ── PROMPT ENGINEER ──
+async function runPrompt(){
+  const btn=el("prompt-btn");
+  const raw=el("prompt-inp").value.trim();
+  if(!raw||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Optimize…";
+  el("prompt-stat").textContent="Optimize…";
+  const goal=el("prompt-goal").value;
+  const goals={production:"production-ready, edge-case kapalı",creative:"yaratıcı, alışılmadık",concise:"mümkün olan en kısa",detailed:"çok detaylı, adım adım"};
+  const sys=`Sen Prompt Mühendisi uzmanısın. Türkçe.\n**Orijinal Analizi:** (zayıf noktalar)\n**Optimize Edilmiş Prompt:**\n\`\`\`\n(optimize prompt)\n\`\`\`\n**Değişiklikler & Gerekçe:**\n**Beklenen İyileştirme:**`;
+  try{await streamOut("prompt-out","prompt-lbl",[{role:"user",content:`Bu promptu optimize et (hedef: ${goals[goal]}): "${raw}"`}],sys,800);el("prompt-stat").textContent="✓";}
+  catch(e){el("prompt-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="✨ Optimize Et";
+}
+
+async function runAB(){
+  const btn=el("ab-btn");
+  const raw=el("prompt-inp").value.trim();
+  if(!raw||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ A/B…";
+  const sys=`Ham prompttan 2 farklı stratejiyle optimize edilmiş versiyon üret.\nVERSIYON_A:\n(1. strateji — direkt ve özlü)\nACIKLAMA_A:\n(neden)\nVERSIYON_B:\n(2. strateji — detaylı ve bağlamlı)\nACIKLAMA_B:\n(neden)`;
+  try{
+    const resp=await callClaude([{role:"user",content:`2 farklı optimize versiyon: "${raw}"`}],sys,700);
+    const aM=resp.match(/VERSIYON_A:\n([\s\S]*?)ACIKLAMA_A:/);
+    const bM=resp.match(/VERSIYON_B:\n([\s\S]*?)ACIKLAMA_B:/);
+    const aE=resp.match(/ACIKLAMA_A:\n([\s\S]*?)VERSIYON_B:/);
+    const bE=resp.match(/ACIKLAMA_B:\n([\s\S]*?)$/);
+    const w=el("ab-results");w.style.display="flex";
+    w.innerHTML=`<div class="g2">${[["A — Direkt & Özlü",aM?.[1],aE?.[1]],["B — Detaylı & Bağlamlı",bM?.[1],bE?.[1]]].map(([title,code,exp])=>`
+      <div class="card">
+        <div class="card-h">${title}</div>
+        <div class="card-b">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--t);white-space:pre-wrap;margin-bottom:8px">${esc((code||"—").trim())}</div>
+          <div style="font-size:10px;color:var(--t2);margin-bottom:8px">${esc((exp||"").trim())}</div>
+          <button onclick="document.getElementById('prompt-inp').value=${JSON.stringify((code||"").trim())}" style="width:100%;padding:5px;background:rgba(0,255,209,.06);border:1px solid rgba(0,255,209,.15);border-radius:4px;color:var(--c1);font-family:var(--mono);font-size:9px;cursor:pointer">Bu versiyonu kullan</button>
+        </div>
+      </div>`).join("")}</div>`;
+  }catch(e){el("ab-results").innerHTML=`<div style="color:var(--c2);font-family:var(--mono);font-size:10px">⚠ ${e.message}</div>`;}
+  btn.disabled=false;btn.textContent="⚗ A/B Test";
+}
+
+// ── CODE TRANSLATE ──
+async function runTranslate(){
+  const btn=el("trans-btn");
+  const code=el("trans-code").value.trim();
+  if(!code||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Çevriliyor…";
+  el("trans-stat").textContent="Çeviri…";
+  const from=el("trans-from").value,to=el("trans-to").value;
+  const explain=el("trans-explain").checked;
+  const sys=`Sen uzman programlama dili çevirmenisın. Türkçe açıkla.\n**Çevrilen Kod:**\n\`\`\`${to}\n(idiomatic ${to} kodu)\n\`\`\`\n**Dil Farkları:**\n${explain?"**Satır Satır Açıklama:**\n":""}\n**Performans Notu:**`;
+  try{await streamOut("trans-out","trans-lbl",[{role:"user",content:`Bu ${from} kodunu ${to} diline çevir:\n\`\`\`${from}\n${code}\n\`\`\``}],sys,1000);el("trans-stat").textContent="✓";}
+  catch(e){el("trans-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="🔄 Çevir";
+}
+
+// ── PLANNER ──
+async function runPlanner(){
+  const btn=el("planner-btn");
+  const tasks=el("planner-tasks").value.trim();
+  const ctx=el("planner-ctx").value.trim();
+  if(!tasks||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Plan oluşturuluyor…";
+  el("planner-stat").textContent="Plan üretiliyor…";
+  const sys=`Sen AI Verimlilik Koçusun. Türkçe.\n**Görev Analizi:**\n**Eisenhower Matrisi:**\n**Önerilen Günlük Plan:**\nGÖREV_LİSTESİ:\n[saat] - görev - süre\n(her satırda bir görev)\nSON_GÖREV_LİSTESİ\n**Odak Blokları:**\n**Enerji Yönetimi:**`;
+  try{
+    const resp=await streamOut("planner-out","planner-lbl",[{role:"user",content:`Görevlerim:\n${tasks}\n\nBağlam:\n${ctx}`}],sys,1000);
+    el("planner-stat").textContent="✓ Plan hazır";
+    // Parse todo list
+    const m=resp.match(/GÖREV_LİSTESİ:\n([\s\S]*?)SON_GÖREV_LİSTESİ/);
+    if(m){
+      ST.todoItems=m[1].trim().split("\n").filter(l=>l.trim()).map((l,i)=>({id:i,text:l.trim()}));
+      ST.todoDone=new Set();
+      buildTodo();
+    }
+  }catch(e){el("planner-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="📅 AI Plan Oluştur";
+}
+
+function buildTodo(){
+  if(!ST.todoItems.length)return;
+  const w=el("todo-list");w.style.display="block";
+  el("todo-progress").textContent=`${ST.todoDone.size}/${ST.todoItems.length}`;
+  const c=el("todo-items");c.innerHTML="";
+  ST.todoItems.forEach(t=>{
+    const done=ST.todoDone.has(t.id);
+    const d=document.createElement("div");
+    d.style.cssText=`display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:5px;cursor:pointer;background:${done?"rgba(0,255,136,.06)":"rgba(0,255,209,.02)"};border:1px solid ${done?"rgba(0,255,136,.2)":"rgba(0,255,209,.07)"};transition:all .15s`;
+    d.innerHTML=`<div style="width:16px;height:16px;border-radius:4px;border:1.5px solid ${done?"var(--c7)":"rgba(0,255,209,.3)"};background:${done?"var(--c7)":"transparent"};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;color:#000">${done?"✓":""}</div>
+      <div style="font-size:11px;color:${done?"var(--t3)":"var(--t)"};text-decoration:${done?"line-through":"none"};line-height:1.4;flex:1">${esc(t.text)}</div>`;
+    d.onclick=()=>{done?ST.todoDone.delete(t.id):ST.todoDone.add(t.id);buildTodo();};
+    c.appendChild(d);
+  });
+  if(ST.todoDone.size>0){
+    const p=document.createElement("div");p.style.cssText="padding:4px 0;font-family:var(--mono);font-size:9px;color:var(--c7)";
+    p.textContent=`🎉 %${Math.round(ST.todoDone.size/ST.todoItems.length*100)} tamamlandı`;
+    c.appendChild(p);
+  }
+}
+
+// ── LANGUAGE COACH ──
+function startLang(){
+  const target=el("lang-target").value;
+  const level=el("lang-level").value;
+  const topic=el("lang-topic").value;
+  ST.langHistory=[];
+  ST.langTarget=target;ST.langLevel=level;ST.langTopic=topic;
+  el("lang-setup").style.display="none";
+  el("lang-chat").style.display="flex";
+  const msgs=el("lang-msgs");msgs.innerHTML="";
+  addMsg("lang-msgs","ai",`${LANG_NAMES[target]} konuşma pratiğine hoş geldin! Seviye: ${level}, Konu: ${topic}.\n\nSana ${LANG_NAMES[target]} olarak konuşacağım. Her mesajından sonra dilbilgisi düzeltmesi ve yeni kelime önereceğim.\n\nBaşlayalım! Kendini tanıt.`);
+}
+
+function resetLang(){
+  el("lang-setup").style.display="flex";
+  el("lang-chat").style.display="none";
+  ST.langHistory=[];
+}
+
+async function sendLang(){
+  const btn=el("lang-send");
+  const inp=el("lang-inp");
+  const text=inp.value.trim();
+  if(!text||btn.disabled)return;
+  inp.value="";inp.style.height="auto";
+  addMsg("lang-msgs","user",text);
+  ST.langHistory.push({role:"user",content:text});
+  const tid=addTyping("lang-msgs");
+  btn.disabled=true;
+  const sys=`Sen ${LANG_NAMES[ST.langTarget]} dil koçusun. Kullanıcı ${ST.langLevel} seviyesinde. Konu: ${ST.langTopic}.\nHer yanıtta:\n📝 DÜZELTME: (hata yoksa "Hata yok!" yaz)\n💡 YENİ KELİME: (bir kelime + anlamı)\n💬 YANIT: (${LANG_NAMES[ST.langTarget]} konuşma devam)`;
+  try{
+    const resp=await callClaude(ST.langHistory,sys,600);
+    removeTyping(tid);
+    addMsg("lang-msgs","ai",resp);
+    ST.langHistory.push({role:"assistant",content:resp});
+    if(ST.langHistory.length>12)ST.langHistory=ST.langHistory.slice(-10);
+  }catch(e){removeTyping(tid);addMsg("lang-msgs","ai","⚠ "+e.message);}
+  btn.disabled=false;
+  el("lang-msgs").scrollTop=9999;
+}
+
+// ── STRATEGY ──
+async function runStrategy(){
+  const btn=el("strategy-btn");
+  const situation=el("strategy-inp").value.trim();
+  if(!situation||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ Analiz…";
+  el("strategy-stat").textContent="Analiz…";
+  const domain=el("strategy-domain").value;
+  const domains={startup:"startup danışmanı",product:"ürün yöneticisi",marketing:"dijital pazarlama uzmanı",tech:"yazılım mimarisi danışmanı",career:"kariyer koçu"};
+  const sys=`Sen deneyimli bir ${domains[domain]||domains.startup} olarak stratejik danışmanlık yapıyorsun. Türkçe, pratik.\n**Durum Analizi:**\n**Kök Neden:**\n**3 Stratejik Seçenek:**\n1. Hızlı Kazanım (hemen yapılabilir)\n2. Orta Vadeli (1-3 ay)\n3. Uzun Vadeli (3+ ay)\n**ÖNERİLEN EYLEM PLANI:** (somut adımlar)\n**Dikkat Edilecekler:**\n**Başarı Metrikleri:**`;
+  try{await streamOut("strategy-out","strategy-lbl",[{role:"user",content:situation}],sys,1100);el("strategy-stat").textContent="✓";}
+  catch(e){el("strategy-stat").textContent="Hata";}
+  btn.disabled=false;btn.textContent="♟ Strateji Analizi";
+}
+
+async function runSWOT(){
+  const btn=el("swot-btn");
+  const situation=el("strategy-inp").value.trim();
+  if(!situation||btn.disabled)return;
+  btn.disabled=true;btn.textContent="⏳ SWOT…";
+  const sys=`SADECE bu JSON formatında yanıt ver:\n{"strengths":["..","..",".."],"weaknesses":["..","..",".."],"opportunities":["..","..",".."],"threats":["..","..",".."] }`;
+  try{
+    const resp=await callClaude([{role:"user",content:`SWOT analizi: ${situation}`}],sys,400);
+    const m=JSON.parse(resp.replace(/```json|```/g,"").trim());
+    const w=el("swot-results");w.style.display="grid";
+    w.innerHTML=[["💪 Güçlü","strengths","var(--c7)","rgba(0,255,136,.08)"],["⚠ Zayıf","weaknesses","var(--c2)","rgba(255,45,85,.08)"],["🚀 Fırsatlar","opportunities","var(--c5)","rgba(0,184,255,.08)"],["⚡ Tehditler","threats","var(--c4)","rgba(255,184,0,.08)"]].map(([title,key,color,bg])=>`
+      <div style="background:${bg};border:1px solid ${color}22;border-radius:6px;padding:10px">
+        <div style="font-family:var(--mono);font-size:9px;color:${color};margin-bottom:6px">${title}</div>
+        ${(m[key]||[]).map(item=>`<div style="font-size:10px;color:var(--t);padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;gap:5px;line-height:1.4"><span style="color:${color}">•</span><span>${esc(item)}</span></div>`).join("")}
+      </div>`).join("");
+  }catch(e){el("swot-results").innerHTML=`<div style="color:var(--c2);font-family:var(--mono);font-size:10px">⚠ ${e.message}</div>`;}
+  btn.disabled=false;btn.textContent="📊 SWOT";
+}
+
+// ── PWA SERVICE WORKER REGISTRATION ──
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      console.log("SW registered:",reg.scope);
+    }).catch(err=>console.log("SW error:",err));
+  });
+}
+
+// ── PWA INSTALL ──
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredPrompt=e;
+  el("install-banner").classList.add("show");
+});
+el("install-btn").addEventListener("click",async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const{outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  el("install-banner").classList.remove("show");
+});
+window.addEventListener("appinstalled",()=>{
+  el("install-banner").classList.remove("show");
+});
+</script>
+</body>
+</html>
